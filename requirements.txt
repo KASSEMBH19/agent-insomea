@@ -1,0 +1,40 @@
+fastapi
+python-multipart
+uvicorn[standard]
+httpx
+pydantic
+PyJWT
+bcrypt
+python-dotenv
+tenacity
+motor
+pymongo
+transformers
+# NOTE: l'installation de torch dépend de ta machine (CPU/CUDA). Sur Windows, installe-le via
+# la commande officielle PyTorch. Voir https://pytorch.org/get-started/locally/
+
+# Azure OpenAI
+openai
+
+# Azure AI Content Safety
+azure-ai-contentsafety
+
+# Azure Monitor / Application Insights (OpenTelemetry)
+azure-monitor-opentelemetry
+opentelemetry-instrumentation-fastapi
+opentelemetry-instrumentation-requests
+
+# Microsoft Graph (Outlook + Teams / calendrier)
+msal
+# Integrations Google
+google-api-python-client
+google-auth
+google-auth-oauthlib
+
+# Pièces jointes Gmail (extraction texte)
+pypdf
+python-docx
+
+# Tests
+pytest
+

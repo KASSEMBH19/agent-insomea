@@ -1,0 +1,33 @@
+# IDE / outils
+/.idea/
+/.cursor/
+/venv/
+/.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.DS_Store
+.pytest_cache/
+
+# Secrets / OAuth / tokens
+/credentials.json
+/token.json
+/graph_token.json
+/.env
+*.pem
+
+# Logs & builds locaux
+*.log
+/docs/compile*.log
+/docs/build_cover*.log
+/docs/_page_garde_extract/
+/docs/_extracted_media/
+/docs/rapport_build.*
+
+# Gros fichiers non nécessaires au code
+/docs/*.mp4
+/docs/*.mp3
+/docs/Blue and White Gradient Artificial Intelligence Presentation (3).pdf
+/docs/Blue and White Gradient Artificial Intelligence Presentation (1).pptx
+/docs/Blue and White Gradient Artificial Intelligence Presentation (1).backup.pptx

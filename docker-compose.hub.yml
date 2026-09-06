@@ -1,0 +1,64 @@
+# Utiliser des images déjà buildées (Docker Desktop / Docker Hub)
+# Prérequis: images locales pfe-agent-api:latest et pfe-agent-frontend:latest
+#   docker compose build   # une fois, en local
+# Ou remplacer par votre compte Hub: votreuser/pfe-agent-api:latest
+
+name: pfe-agent
+
+services:
+  mongodb:
+    image: mongo:7
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - pfe_mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    image: pfe-agent-api:latest
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      MONGODB_URL: mongodb://mongodb:27017
+      MONGODB_DB: pfe
+      PFE_ENV: docker
+      CORS_ALLOW_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
+    volumes:
+      - ./credentials.json:/app/credentials.json:ro
+      - ./token.json:/app/token.json:rw
+      - ./graph_token.json:/app/graph_token.json:rw
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)",
+        ]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+
+  frontend:
+    image: pfe-agent-frontend:latest
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  pfe_mongo_data:

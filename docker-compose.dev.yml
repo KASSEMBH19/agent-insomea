@@ -1,0 +1,31 @@
+# Frontend en mode développement (identique à npm start)
+# 1) D'abord : docker compose up -d mongodb api
+# 2) Puis   : docker compose -f docker-compose.dev.yml up -d
+
+name: pfe-agent
+
+services:
+  frontend-dev:
+    image: node:20-alpine
+    working_dir: /app
+    volumes:
+      - ${FRONTEND_DIR:-../../WebstormProjects/pfe_agent}:/app
+      - pfe_frontend_node_modules:/app/node_modules
+    ports:
+      - "3000:3000"
+    environment:
+      REACT_APP_API_BASE_URL: http://localhost:8000
+      REACT_APP_ADMIN_API_KEY: ${ADMIN_API_KEY:-}
+      CHOKIDAR_USEPOLLING: "true"
+      WATCHPACK_POLLING: "true"
+    command: sh -c "npm ci --legacy-peer-deps 2>/dev/null || npm install --legacy-peer-deps && npm start"
+    networks:
+      - default
+
+networks:
+  default:
+    name: pfe-agent_default
+    external: true
+
+volumes:
+  pfe_frontend_node_modules:

@@ -1,0 +1,484 @@
+QUESTIONS / REPONSES — SOUTENANCE PFE
+Expert : focus probable sur les DIAGRAMMES
+Projet : Agent IA securise — INSOMEA (Kassem Ben Henda)
+
+================================================================================
+COMMENT UTILISER CE FICHIER
+- Apprendre d'abord la PARTIE A (diagrammes) : c'est la priorite
+- Reponses courtes a l'oral (40 a 90 secondes), puis detailler si on te relance
+- Toujours commencer par : « Sur mon diagramme, on voit… »
+================================================================================
+
+
+################################################################################
+PARTIE A — DIAGRAMMES (PRIORITE EXPERT)
+################################################################################
+
+
+------------------------------------------------------------
+Q1. Pourquoi avez-vous choisi ces diagrammes UML (et pas d'autres) ?
+------------------------------------------------------------
+R:
+J'ai choisi les diagrammes qui apportent le plus de valeur pour un agent metier :
+- le diagramme de cas d'utilisation pour clarifier QUI fait QUOI ;
+- le diagramme de classes pour modeliser les objets du domaine ;
+- le diagramme de sequence pour expliquer le comportement dynamique
+  d'un email entrant jusqu'a l'envoi ou la validation humaine ;
+- les architectures physique et logique pour montrer le deploiement
+  et l'organisation en couches.
+Je n'ai pas multiplie les diagrammes inutiles : j'ai priorise ceux qui
+expliquent la decision, la securite et le human-in-the-loop.
+
+
+------------------------------------------------------------
+Q2. Expliquez votre diagramme de cas d'utilisation.
+------------------------------------------------------------
+R:
+Le diagramme de cas d'utilisation modelise les interactions entre acteurs
+et le systeme.
+Les acteurs principaux sont :
+- l'Administrateur : supervision AIOps, dashboard, audits, replay de jobs ;
+- l'Employe : SSO, consultation des messages a relire, validation /
+  modification / rejet, planification de reunion ;
+- l'Agent IA / agent systeme : traitement email Gmail/Outlook, generation LLM,
+  decision brouillon/envoi, assignation a l'employe ;
+- les systemes externes : Microsoft Graph, Google, Azure OpenAI.
+Les cas « traiter email » incluent des sous-cas : extraction, detection
+d'importance, anti-phishing, Content Safety.
+La generation de reponse peut etre etendue par l'OCR des pieces jointes.
+Ce diagramme montre clairement la frontiere entre ce que fait l'agent
+automatiquement et ce que valide l'humain.
+
+
+------------------------------------------------------------
+Q3. Quelle est la difference entre include et extend dans votre UC ?
+------------------------------------------------------------
+R:
+Dans mon modele :
+- <<include>> signifie une etape obligatoire du cas principal
+  (ex. extraction, detection d'importance, controles securite) ;
+- <<extend>> signifie une extension optionnelle selon le contexte
+  (ex. analyse OCR si piece jointe image/PDF complexe).
+L'idee : le traitement mail a un coeur obligatoire, et des extensions
+selon le contenu du message.
+
+
+------------------------------------------------------------
+Q4. Decrivez le scenario nominal du cas « Traiter un email entrant ».
+------------------------------------------------------------
+R:
+Acteur principal : l'agent systeme, declenche par le poller.
+Preconditions : OAuth valide, outil active, MongoDB dispo, boite configuree.
+Scenario :
+1) le poller detecte un message non lu ;
+2) un job gmail_incoming ou outlook_incoming est cree ;
+3) le worker charge le message et les pieces jointes ;
+4) evaluation d'importance : si score >= seuil → needs_review sans LLM ;
+5) sinon : LLM genere une reponse JSON, puis policy et garde-fous ;
+6) creation brouillon ou envoi + marquage lu + audit.
+Postconditions : done_sent, done_draft_only, ou needs_review.
+
+
+------------------------------------------------------------
+Q5. Decrivez le cas d'utilisation « Intervention humaine ».
+------------------------------------------------------------
+R:
+Acteur : employe authentifie, avec boite supervisee configuree.
+Preconditions : job en needs_review ou done_draft_only, employe assigne.
+Scenario :
+1) l'employe ouvre « Mes messages » ;
+2) il compare message recu et reponse proposee ;
+3) il approuve, modifie, ou rejette ;
+4) le systeme envoie via Gmail/Graph ou marque human_rejected ;
+5) audit human_review_sent ou human_review_rejected.
+Postconditions : done_human_sent ou human_rejected.
+Ce cas prouve que rien de sensible ne part sans decision humaine.
+
+
+------------------------------------------------------------
+Q6. Expliquez votre diagramme de classes. Quelle est la classe centrale ?
+------------------------------------------------------------
+R:
+La classe centrale est AgentJob.
+Un job represente une unite de travail : un email entrant a traiter.
+Autour de AgentJob :
+- EmailMessage : contenu, metadonnees, pieces jointes ;
+- User : employe/admin assigne ;
+- ConversationMemory : memoire du fil de discussion ;
+- LLMReply : reponse structuree (texte, confiance, drapeaux) ;
+- ImportanceAssessment : score d'importance et motifs ;
+- Meeting : reunion eventuellement creee ;
+- AuditLog : journal des decisions ;
+- BusinessRule : regles qui influencent scoring et envoi.
+Le modele est centre sur le cycle de vie du job, pas sur un simple chat.
+
+
+------------------------------------------------------------
+Q7. Pourquoi AgentJob et pas directement EmailMessage comme coeur ?
+------------------------------------------------------------
+R:
+Parce qu'un email n'est qu'une donnee d'entree.
+Le systeme traite des travaux asynchrones : file, statuts, retries,
+assignation humaine, audit, resultat.
+AgentJob capture cet aspect operationnel (queued, processing,
+needs_review, done_sent, failed, etc.).
+EmailMessage est lie au job, mais le pilotage se fait au niveau du job.
+
+
+------------------------------------------------------------
+Q8. Quels sont les principaux attributs / statuts d'un job ?
+------------------------------------------------------------
+R:
+Un job contient typiquement : jobType (GMAIL_INCOMING / OUTLOOK_INCOMING),
+status, mailbox_email, assigned_user_id, payload, result, timestamps.
+Les statuts importants :
+- queued : en file ;
+- processing : en cours ;
+- needs_review : validation humaine obligatoire ;
+- done_sent : envoye automatiquement ;
+- done_draft_only : brouillon seulement ;
+- done_human_sent : envoye apres validation employe ;
+- human_rejected : rejete par l'employe ;
+- failed / skipped : echec ou ignore (ex. allowlist).
+
+
+------------------------------------------------------------
+Q9. Quelle cardinalite importante sur votre diagramme de classes ?
+------------------------------------------------------------
+R:
+Exemples cles a defendre :
+- un AgentJob correspond a un EmailMessage principal traite ;
+- un User peut etre assigne a plusieurs jobs (1..*) ;
+- un AgentJob peut produire 0 ou 1 LLMReply (0 si needs_review avant LLM) ;
+- un AgentJob genere plusieurs evenements AuditLog (1..*) ;
+- ConversationMemory est partagee par conversationKey (fil),
+  pas forcement 1-1 avec un seul job.
+L'idee : chaque decision importante laisse une trace.
+
+
+------------------------------------------------------------
+Q10. Expliquez votre diagramme de sequence (email entrant).
+------------------------------------------------------------
+R:
+Le diagramme de sequence montre le comportement dynamique dans le temps.
+Participants typiques : Poller, Worker/process_job, MongoDB, Azure OpenAI,
+Content Safety / anti-phishing, API Employe, Gmail/Graph.
+Deroulement :
+1) Poller detecte le mail et cree le job ;
+2) Worker extrait contenu + pieces jointes ;
+3) Evaluation d'importance ;
+4) Branche ALT :
+   - si email important : needs_review → employe valide via API ;
+   - sinon : LLM → policy → securite → brouillon/envoi ;
+5) Audit a chaque decision.
+Ce diagramme montre explicitement le human-in-the-loop comme branche,
+pas comme option cachee.
+
+
+------------------------------------------------------------
+Q11. Pourquoi un fragment ALT dans le diagramme de sequence ?
+------------------------------------------------------------
+R:
+Parce que le comportement n'est pas lineaire.
+Deux chemins metier distincts existent :
+- chemin automatique (email standard, risque faible) ;
+- chemin humain (score >= seuil ou risque eleve).
+Le fragment ALT modelise cette alternative.
+C'est un point fort du projet : l'autonomie est conditionnelle.
+
+
+------------------------------------------------------------
+Q12. Ou se situe la securite dans le diagramme de sequence ?
+------------------------------------------------------------
+R:
+Apres la generation LLM (ou avant l'envoi), on applique :
+- Content Safety (analyse du texte de sortie) ;
+- anti-phishing ;
+- calcul de risque / policy.
+Si un garde-fou bloque, on ne fait pas un envoi libre :
+on passe en brouillon, rejet, ou review selon la regle.
+La securite est donc une etape explicite du pipeline, visible dans le sequence.
+
+
+------------------------------------------------------------
+Q13. Difference entre architecture physique et architecture logique ?
+------------------------------------------------------------
+R:
+- Architecture physique : OU ca tourne concretement
+  (navigateur, serveur Uvicorn, MongoDB, APIs Google/Microsoft/Azure).
+- Architecture logique : COMMENT le logiciel est organise en couches
+  (Presentation, API, Orchestration, Domaine, Persistance).
+La physique parle deploiement ; la logique parle responsabilites logicielles.
+
+
+------------------------------------------------------------
+Q14. Expliquez l'architecture physique.
+------------------------------------------------------------
+R:
+Cote client : navigateur + frontend React.
+Cote serveur : Uvicorn heberge FastAPI, worker asynchrone, pollers Gmail/Outlook.
+Persistance : MongoDB.
+Services externes :
+- Google (Gmail, OAuth) ;
+- Microsoft Graph (Outlook, calendrier, Teams) ;
+- Azure (OpenAI, Content Safety, Document Intelligence).
+Le frontend consomme l'API via JWT.
+Cela montre un noyau auto-heberge + des services cloud specialises.
+
+
+------------------------------------------------------------
+Q15. Expliquez l'architecture logique (5 couches).
+------------------------------------------------------------
+R:
+1) Presentation : React admin AIOps + portail employe ;
+2) API : FastAPI (/auth, /admin, /employee) ;
+3) Orchestration : pollers, worker, process_job ;
+4) Domaine : policy, rules, scoring, important_email, human_review ;
+5) Persistance : MongoDB (jobs, audit, memory, users).
+Avantage : separation des responsabilites, tests plus simples,
+evolution d'une couche sans tout casser.
+
+
+------------------------------------------------------------
+Q16. Ou placez-vous le scoring d'importance dans l'architecture ?
+------------------------------------------------------------
+R:
+Dans la couche Domaine (important_email / ImportanceAssessment).
+Ce n'est pas un detail d'UI, ni un simple appel API.
+C'est une regle metier : si score >= seuil, on bloque l'auto-reponse
+et on force needs_review.
+
+
+------------------------------------------------------------
+Q17. Comment le diagramme de sequence se relie au diagramme de classes ?
+------------------------------------------------------------
+R:
+Le sequence montre le dynamisme ; les classes montrent la structure.
+Exemple :
+le Worker cree/maj un AgentJob (classe),
+evalue ImportanceAssessment,
+peut creer LLMReply,
+ecrit AuditLog,
+et eventuellement assigne un User pour human review.
+Les deux diagrammes se completent : structure + comportement.
+
+
+------------------------------------------------------------
+Q18. Qu'est-ce qui manquerait si vous n'aviez que le cas d'utilisation ?
+------------------------------------------------------------
+R:
+Le cas d'utilisation dit « quoi » et « qui ».
+Il ne dit pas :
+- l'ordre temporel detaille (sequence) ;
+- la structure des donnees (classes) ;
+- le deploiement (physique) ;
+- l'organisation logicielle (logique).
+D'ou la complementarite des diagrammes.
+
+
+------------------------------------------------------------
+Q19. Pourquoi MongoDB apparait-il dans vos diagrammes / architecture ?
+------------------------------------------------------------
+R:
+Parce que le systeme est evenementiel et asynchrone :
+file de jobs, documents heterogenes (payload/result), audit, memoire.
+MongoDB convient bien a ces documents JSON evolutifs.
+Dans les classes, on retrouve cette realite via AgentJob, AuditLog,
+ConversationMemory, Users.
+
+
+------------------------------------------------------------
+Q20. Comment modelisez-vous la reunion dans les diagrammes ?
+------------------------------------------------------------
+R:
+Classe Meeting liee au contexte job/employe.
+Sequence dediee (ou extension) : l'employe declenche
+POST /employee/meetings/create → meeting_orchestrator →
+backend Google Meet ou Microsoft Teams via calendrier.
+Le cas d'utilisation correspondant est « Planifier une reunion »
+cote employe.
+
+
+################################################################################
+PARTIE B — QUESTIONS METHODOLOGIE / CONDUITE DE PROJET
+################################################################################
+
+
+------------------------------------------------------------
+Q21. Pourquoi Scrum et pas Waterfall ?
+------------------------------------------------------------
+R:
+Parce que le besoin evolue avec les retours entreprise (OAuth, UX, securite).
+Scrum permet des increments mensuels testables et un feedback regulier.
+Waterfall aurait ete trop rigide pour un agent multi-integrateurs cloud.
+
+
+------------------------------------------------------------
+Q22. Expliquez vos 6 sprints.
+------------------------------------------------------------
+R:
+S1 Fondations (FastAPI, MongoDB, worker)
+S2 LLM (Azure OpenAI, JSON)
+S3 Securite (Content Safety, phishing, scoring)
+S4 Dashboard AIOps
+S5 M365 (Outlook/Graph, Teams, branding)
+S6 Humain (JWT/SSO, portail employe, Docker, tests)
+Progression du socle technique vers la valeur utilisateur.
+
+
+------------------------------------------------------------
+Q23. Quels etaient les roles Scrum dans votre stage ?
+------------------------------------------------------------
+R:
+Product Owner : encadrant entreprise
+Scrum Master / organisation : moi
+Developpeur : moi
+Stakeholders : ESPRIT + INSOMEA
+Organisation adaptee a une equipe reduite de stage.
+
+
+################################################################################
+PARTIE C — QUESTIONS TECHNIQUES / SECURITE / CHOIX
+################################################################################
+
+
+------------------------------------------------------------
+Q24. Pourquoi FastAPI + React + MongoDB ?
+------------------------------------------------------------
+R:
+FastAPI : API async, documentation OpenAPI, bon pour worker/pollers.
+React : deux espaces UI (admin/employe) clairs.
+MongoDB : jobs/audit/memoire en documents flexibles.
+Cela matche bien un agent evenementiel.
+
+
+------------------------------------------------------------
+Q25. Pourquoi Azure OpenAI et pas un LLM local uniquement ?
+------------------------------------------------------------
+R:
+Qualite de generation, integration Azure deja presente chez INSOMEA,
+Content Safety et Document Intelligence dans le meme ecosysteme.
+Le controle reste local via policy, scoring, audit et mode review.
+
+
+------------------------------------------------------------
+Q26. Comment garantissez-vous le human-in-the-loop ?
+------------------------------------------------------------
+R:
+Par regle metier + statut needs_review.
+Si importance/risque eleve : pas d'envoi autonome.
+L'employe doit approuver, modifier ou rejeter.
+Chaque action est auditee.
+
+
+------------------------------------------------------------
+Q27. Que se passe-t-il en cas de phishing detecte ?
+------------------------------------------------------------
+R:
+Le pipeline de securite marque le risque, peut bloquer l'envoi automatique,
+orienter vers prudence / signalement, et journaliser l'alerte.
+Ce n'est pas « repondre quand meme » : c'est freiner et tracer.
+
+
+------------------------------------------------------------
+Q28. Comment gerez-vous les secrets et l'authentification ?
+------------------------------------------------------------
+R:
+Secrets dans .env (non commits), OAuth Google/Microsoft,
+JWT pour les sessions API, separation roles admin/employe,
+SSO Microsoft cote employe.
+
+
+------------------------------------------------------------
+Q29. Quelles sont les limites actuelles du systeme ?
+------------------------------------------------------------
+R:
+Dependance aux quotas/API cloud, scoring heuristique a enrichir,
+pas encore de RAG avance ni de deploiement Kubernetes production complete.
+Perspectives : webhooks, RAG, hardening ops.
+
+
+------------------------------------------------------------
+Q30. Quelle est la valeur ajoutee pour INSOMEA ?
+------------------------------------------------------------
+R:
+Un agent mail/reunion auto-hebergeable, auditable, securise,
+avec branding INSOMEA, compatible Gmail et Outlook,
+et controle humain sur les cas sensibles —
+ce que Copilot/Gemini/ChatGPT ne fournissent pas nativement ensemble.
+
+
+################################################################################
+PARTIE D — PIEGES FREQUENTS DU JURY (REPONSES COURTES)
+################################################################################
+
+
+------------------------------------------------------------
+Q31. « Votre diagramme de classes est-il un modele de base de donnees ? »
+------------------------------------------------------------
+R:
+Non. C'est un modele objet conceptuel UML.
+Il inspire les collections MongoDB, mais ce n'est pas un schema SQL.
+Exemple : AgentJob ↔ collection agent_jobs, AuditLog ↔ audit_log.
+
+
+------------------------------------------------------------
+Q32. « Ou est l'acteur Contact externe dans le sequence ? »
+------------------------------------------------------------
+R:
+Il declenche indirectement le flux en envoyant l'email.
+Le sequence demarre au poller qui detecte le message.
+Le contact n'utilise pas l'UI ; il interagit via la messagerie.
+
+
+------------------------------------------------------------
+Q33. « Pourquoi pas un diagramme d'activite ? »
+------------------------------------------------------------
+R:
+Le sequence + le pipeline process_job suffisent a expliquer les branches.
+Un diagramme d'activite aurait ete redondant pour la soutenance.
+J'ai priorise lisibilite et pertinence.
+
+
+------------------------------------------------------------
+Q34. « Comment prouvez-vous la coherence entre diagrammes et code ? »
+------------------------------------------------------------
+R:
+Les noms du domaine se retrouvent dans le code :
+process_job, important_email, human_review, agent_jobs, audit_log,
+routers employee/admin.
+Les statuts du diagramme correspondent aux JobStatus implementes.
+
+
+------------------------------------------------------------
+Q35. « Si le LLM hallucine, que fait votre systeme ? »
+------------------------------------------------------------
+R:
+Plusieurs filets :
+- sortie JSON structuree ;
+- Content Safety ;
+- policy/regles ;
+- scoring d'importance ;
+- mode brouillon / review humaine sur risque.
+On ne fait jamais confiance seule au LLM pour l'envoi sensible.
+
+
+################################################################################
+PARTIE E — MINI-SCRIPT SI L'EXPERT DIT :
+« Expliquez-moi vos diagrammes »
+################################################################################
+
+Reponse guidee (2 minutes) :
+
+1) Je commence par le cas d'utilisation : les acteurs et leurs responsabilites.
+2) Ensuite l'architecture logique : 5 couches, pour situer ou vivent les regles.
+3) Puis le diagramme de classes : AgentJob au centre, avec importance, LLMReply,
+   user, audit.
+4) Enfin le diagramme de sequence : le chemin temporel d'un email,
+   avec la branche ALT needs_review.
+5) Je conclus : ensemble, ces diagrammes montrent un agent autonome conditionnel,
+   securise et auditable, avec humain dans la boucle.
+
+================================================================================
+FIN — BONNE SOUTENANCE
+================================================================================

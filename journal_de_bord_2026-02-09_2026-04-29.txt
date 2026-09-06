@@ -1,0 +1,27 @@
+Journal de bord — PFE Agent (du 09/02/2026 au 29/04/2026)
+
+Période — Tâches réalisées
+
+09/02/2026 – 23/02/2026
+Durant cette période, j’ai cadré le sujet et l’architecture générale du projet “agent autonome” (Gateway API, worker loop, base MongoDB, outils d’intégration). J’ai préparé l’environnement de développement et structuré le backend (FastAPI) ainsi que la base de données (collections jobs + audit). J’ai également défini la logique de traitement (ingestion → job queue → LLM → policy → tool), afin d’avoir un flux clair et traçable avant d’ajouter les intégrations.
+
+24/02/2026 – 09/03/2026
+Au cours de ces deux semaines, j’ai mis en place les premières intégrations et endpoints. J’ai ajouté les webhooks (WhatsApp/Twilio, Telegram) pour créer des jobs et répondre rapidement côté API. J’ai commencé l’implémentation de la policy de décision (send vs no-send) et la journalisation (audit) pour suivre les traitements. Cette étape m’a permis de valider le fonctionnement end-to-end (réception d’un message → traitement → réponse via tool).
+
+10/03/2026 – 23/03/2026
+Durant cette période, j’ai renforcé la couche “LLM” et la robustesse de génération. J’ai intégré l’utilisation d’Azure OpenAI (endpoint, deployment, api_version) et stabilisé le format de sortie en JSON afin de rendre la policy fiable. J’ai aussi commencé à enrichir l’observabilité (durées, tokens, événements principaux), ce qui aide à diagnostiquer rapidement les erreurs de configuration (ex: clés manquantes, endpoint incorrect).
+
+24/03/2026 – 06/04/2026
+Pendant cette période, j’ai travaillé sur le traitement des emails Gmail et la qualité du contexte transmis au LLM. J’ai ajouté la récupération d’un “message view” Gmail (from/subject/thread/body) et une heuristique pour ne garder que la partie la plus récente du mail (suppression des citations). J’ai mis en place des protections initiales (pièces jointes → needs_review) et un filtrage par expéditeur (allowlist) pour limiter les traitements aux emails pertinents.
+
+07/04/2026 – 20/04/2026
+Au cours de cette période, j’ai amélioré la sécurité et la gouvernance des réponses. J’ai désactivé l’envoi automatique par défaut (mode brouillon) pour éviter des réponses “parachutées”, tout en conservant un pipeline complet de génération et validation. J’ai également commencé l’intégration des guardrails (Azure AI Content Safety) et des événements de sécurité (audit `security_alert`) afin de pouvoir analyser les blocages/erreurs et rendre le système plus sûr en production.
+
+21/04/2026 – 29/04/2026
+Durant cette période, j’ai finalisé une série d’améliorations backend + frontend pour professionnaliser le projet.
+
+Côté backend, j’ai ajouté des guardrails plus complets (Content Safety avec traçage systématique des checks, anti‑phishing heuristique entrant/sortant), un système de règles Gmail (expéditeur/sujet), une mémoire de thread (résumé + actions), des templates de réponse pour rendre les emails plus précis, un scoring multi‑facteurs, ainsi qu’un mécanisme de “replay job” pour rejouer un traitement. J’ai aussi ajouté des métriques (sécurité/coûts/performance) et des tests unitaires (pytest) pour sécuriser l’évolution du code.
+
+Côté frontend, j’ai amélioré le dashboard d’observabilité: exploration des traces avec Drawer, bouton replay et comparaison, pipeline sécurité avec statistiques, graphiques par jour, une alerte en cas d’erreurs Content Safety, une vue coûts par provider/modèle, et des indicateurs performance (p95). Cette étape m’a permis d’avoir une console complète pour superviser, diagnostiquer et améliorer l’agent.
+
+Dernier jour couvert: 29/04/2026
