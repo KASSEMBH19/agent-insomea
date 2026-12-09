@@ -10,7 +10,17 @@
 \usepackage{lmodern}
 \usepackage[french]{babel}
 \usepackage{geometry}
-\geometry{left=2.2cm,right=2.2cm,top=2.6cm,bottom=2.8cm,headheight=32pt}
+\geometry{left=2.5cm,right=2.5cm,top=2.5cm,bottom=2.5cm,headheight=14pt,headsep=10pt}
+% Évite titres orphelins (équivalent léger de needspace)
+\newcommand{\Needspace}[1]{%
+  \par
+  \dimen0=#1\relax
+  \ifdim\pagegoal=\maxdimen\else
+    \ifdim\dimen0>\dimexpr\pagegoal-\pagetotal\relax
+      \pagebreak
+    \fi
+  \fi
+}
 \renewcommand{\baselinestretch}{1.18}
 \makeatletter
 \renewcommand\normalsize{%
@@ -63,7 +73,7 @@
   urlcolor=espritred,
   citecolor=espritdark,
   pdfauthor={Kassem Ben Henda},
-  pdftitle={Rapport PFE — Agent autonome messagerie professionnelle}
+  pdftitle={Rapport de fin d'études — Agent autonome messagerie professionnelle}
 }
 
 \captionsetup[figure]{font=normalsize,labelfont=bf,labelsep=endash,name=FIGURE}
@@ -76,64 +86,23 @@
 \setlength{\intextsep}{10pt plus 2pt minus 2pt}
 \setlength{\parindent}{0pt}
 
-% --- Thème ESPRIT (assets officiels extraits du Word) ---
-\newcommand{\espritlogo}{%
-  \IfFileExists{figures/esprit-logo.png}{%
-    \includegraphics[height=1.05cm]{esprit-logo.png}%
-  }{%
-    \textsf{\textbf{esprit}}%
-  }%
-}
-
-\newcommand{\esprittrianglesright}{%
-  \begin{tikzpicture}[baseline=(current bounding box.center), x=1mm, y=1mm]
-    \fill[espritred] (0,7) -- (4.5,11) -- (9,7) -- cycle;
-    \fill[espritgray] (5,3) -- (9,7) -- (13,3) -- cycle;
-    \draw[espritgray, thick] (8,8) -- (12,12) -- (16,8) -- cycle;
-    \fill[black!65] (11,0) -- (14,3.5) -- (17,0) -- cycle;
-    \fill[espritred!75] (14,6) -- (17,9) -- (20,6) -- cycle;
-  \end{tikzpicture}%
-}
-
+% Branding ESPRIT uniquement sur la page de garde (pas d'en-têtes/pieds décoratifs)
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\espritlogo}
-\fancyhead[R]{\esprittrianglesright}
-\fancyfoot[L]{%
-  \begin{tikzpicture}[baseline=(current bounding box.center), x=1mm, y=1mm]
-    \fill[espritred] (0,0) -- (11,0) -- (0,9) -- cycle;
-  \end{tikzpicture}%
-}
-\fancyfoot[R]{%
-  \thepage\hspace{0.35em}%
-  \begin{tikzpicture}[baseline=(current bounding box.center), x=1mm, y=1mm]
-    \fill[espritred] (0,0) -- (12,0) -- (6,9) -- cycle;
-  \end{tikzpicture}%
-}
+\fancyfoot[C]{\thepage}
 \renewcommand{\headrulewidth}{0pt}
 \renewcommand{\footrulewidth}{0pt}
 \fancypagestyle{plain}{%
   \fancyhf{}%
-  \fancyhead[L]{\espritlogo}%
-  \fancyhead[R]{\esprittrianglesright}%
-  \fancyfoot[L]{%
-    \begin{tikzpicture}[baseline=(current bounding box.center), x=1mm, y=1mm]
-      \fill[espritred] (0,0) -- (11,0) -- (0,9) -- cycle;
-    \end{tikzpicture}%
-  }%
-  \fancyfoot[R]{%
-    \thepage\hspace{0.35em}%
-    \begin{tikzpicture}[baseline=(current bounding box.center), x=1mm, y=1mm]
-      \fill[espritred] (0,0) -- (12,0) -- (6,9) -- cycle;
-    \end{tikzpicture}%
-  }%
+  \fancyfoot[C]{\thepage}%
   \renewcommand{\headrulewidth}{0pt}%
+  \renewcommand{\footrulewidth}{0pt}%
 }
 
-% Titres de chapitre : titre seul + trait (sans « Chapitre N »)
+% Titres de chapitre : « Chapitre N » + titre professionnel
 \titleformat{\chapter}[display]
   {\normalfont\sffamily\Huge\bfseries}
-  {}{0pt}{\Huge}[\vspace{0.35em}{\titlerule[1.1pt]}]
+  {\chaptertitlename\ \thechapter}{0.6em}{\Huge}[\vspace{0.35em}{\titlerule[1.1pt]}]
 \titlespacing*{\chapter}{0pt}{-18pt}{22pt}
 
 \titleformat{name=\chapter,numberless}[display]
@@ -162,11 +131,12 @@
 
 \newcommand{\NomEtudiant}{Kassem Ben Henda}
 \newcommand{\TitreProjet}{Conception et réalisation d'un agent autonome intelligent pour l'automatisation sécurisée de la messagerie professionnelle et la gestion des rendez-vous}
+\newcommand{\NomProduit}{INSOMEA Assistant}
 \newcommand{\OrganismeAccueil}{INSOMEA -- Computer Solutions}
 \newcommand{\EncadrantEntreprise}{Amine Gongi}
 \newcommand{\EncadrantAcademique}{Mohamed Ali Ayadi}
 \newcommand{\AnneeUniversitaire}{2025--2026}
-\newcommand{\Diplome}{Licence en Génie Logiciel (SAE)}
+\newcommand{\Diplome}{Diplôme National d'Ingénieur en Génie Logiciel}
 \newcommand{\Etablissement}{École Supérieure Privée d'Ingénierie et de Technologies (ESPRIT)}
 
 % #1 = nom de fichier dans figures/ (ex. architecture-physique-pfe-agent.png)
@@ -206,7 +176,7 @@
 
 \begin{document}
 
-% ==================== PAGE DE GARDE OFFICIELLE ESPRIT (fond Word) ====================
+% ==================== PAGE DE GARDE OFFICIELLE ESPRIT (début du rapport) ====================
 \begin{titlepage}
 \thispagestyle{empty}
 \begin{tikzpicture}[remember picture,overlay]
@@ -219,24 +189,33 @@
   \node[anchor=east, font=\sffamily\bfseries\Large, text=espritred]
     at ([xshift=-2.0cm, yshift=-2.45cm]current page.north east) {2025 -- 2026};
 
-  % Valeur de spécialité (même ligne que « SPÉCIALITÉ : », à droite des deux-points)
-  \node[anchor=west, font=\sffamily\bfseries\large]
-    at ([xshift=9.15cm, yshift=-11.05cm]current page.north west) {Génie Logiciel (SAE)};
+  % Valeur de spécialité (même ligne / même niveau / taille proche de « SPÉCIALITÉ : »)
+  \node[anchor=base west, font=\sffamily\bfseries\Large]
+    at ([xshift=10.50cm, yshift=-12.05cm]current page.north west) {Génie Logiciel};
 
   % Titre / sujet du rapport (zone centrale)
   \node[anchor=north, text width=11.8cm, align=center, font=\sffamily\large]
-    at ([yshift=-13.8cm]current page.north) {\TitreProjet};
+    at ([yshift=-13.6cm]current page.north) {\TitreProjet};
 
-  % Infos étudiant / encadrants + logo entreprise (bas droite)
-  \node[anchor=north east, text width=7.4cm, align=left, font=\sffamily\small]
-    at ([xshift=-1.5cm, yshift=-18.3cm]current page.north east) {%
-      Réalisé par : \textbf{\NomEtudiant}\\[0.35em]
-      Encadrant ESPRIT : \textbf{\EncadrantAcademique}\\[0.35em]
-      Encadrant entreprise : \textbf{\EncadrantEntreprise}\\[0.55em]
+  % Bloc noms élégant (au-dessus du cadre, sans chevauchement)
+  \node[anchor=north west, font=\sffamily]
+    at ([xshift=10.6cm, yshift=-16.6cm]current page.north west) {%
+      \renewcommand{\arraystretch}{1.45}%
+      \begin{tabular}{@{}l@{\hspace{1.0em}}l@{}}
+        {\footnotesize\color{espritgray}Réalisé par} & \textbf{\NomEtudiant} \\
+        {\footnotesize\color{espritgray}Encadré par} & \\
+        {\footnotesize\color{espritgray}\quad Encadrant ESPRIT} & \textbf{\EncadrantAcademique} \\
+        {\footnotesize\color{espritgray}\quad Encadrant Entreprise} & \textbf{\EncadrantEntreprise} \\
+      \end{tabular}%
+    };
+
+  % Logo INSOMEA : remplit clairement le cadre pointillé
+  \node[anchor=center]
+    at ([xshift=14.20cm, yshift=-25.15cm]current page.north west) {%
       \IfFileExists{figures/logo-insomea.png}{%
-        \includegraphics[width=4.6cm,keepaspectratio]{logo-insomea.png}%
+        \includegraphics[width=6.3cm,keepaspectratio]{logo-insomea.png}%
       }{%
-        \textbf{INSOMEA -- Computer Solutions}%
+        \textbf{\Large INSOMEA}%
       }%
     };
 \end{tikzpicture}
@@ -245,7 +224,12 @@
 % Fiche de validation officielle (après la page de garde)
 \clearpage
 \thispagestyle{empty}
-\noindent\includegraphics[width=\textwidth,height=\textheight,keepaspectratio]{fiche-validation-pfe-1.png}
+\begin{tikzpicture}[remember picture,overlay]
+  \node[anchor=center] at (current page.center) {%
+    \includegraphics[width=0.92\paperwidth,keepaspectratio]{fiche-validation-pfe-1.png}%
+  };
+\end{tikzpicture}
+\vspace*{\fill}
 \clearpage
 
 \chapter*{Dédicaces}
@@ -253,32 +237,32 @@
 \thispagestyle{fancy}
 \justifying
 
-Même si ces mots ne suffisent pas pour exprimer toute ma gratitude, je souhaite dédier ce projet de fin d'études à toutes les personnes qui m'ont soutenu tout au long de ce parcours.
+Ces quelques lignes ne compensent pas tout ce que je dois aux miens, mais je tiens à leur dédier ce travail de fin d'études.
 
 \vspace{0.5cm}
 \textbf{À ma mère,}
 
-Symbole d'amour inconditionnel et de sagesse infinie. Tes encouragements et ta confiance absolue en moi ont été mes sources d'inspiration les plus précieuses qui m'ont porté jusqu'ici.
+Tu as toujours cru en moi, même aux moments où j'en doutais. Tes encouragements m'ont donné l'élan nécessaire pour aller au bout de ce projet.
 
 \vspace{0.5cm}
 \textbf{À mon père,}
 
-Ta présence, tes paroles et tes actions ont forgé mon caractère, me donnant la force de surmonter les défis de la vie. Avec affection, je te dédie ces mots sincères.
+Par ta rigueur et ta constance, tu m'as appris à tenir face aux obstacles. Ce rapport te doit beaucoup.
 
 \vspace{0.5cm}
 \textbf{À mes frères (Omaima et Mohamed Monji),}
 
-Vous avez été mes compagnons de route les plus fidèles. Votre présence a été ma plus grande bénédiction. C'est toujours avec vous que je trouve la force et le réconfort.
+Merci d'avoir été présents au quotidien. Avec vous, les périodes chargées passaient autrement.
 
 \chapter*{Remerciements}
 \addcontentsline{toc}{chapter}{Remerciements}
 \justifying
 
-Je remercie Monsieur \textbf{\EncadrantAcademique{}}, mon encadrant académique à ESPRIT, pour ses conseils, sa disponibilité et la qualité de son suivi.
+Je remercie Monsieur \textbf{\EncadrantAcademique{}}, encadrant académique à ESPRIT, pour ses remarques précises et sa disponibilité tout au long du suivi.
 
-Je remercie Monsieur \textbf{\EncadrantEntreprise{}} et l'équipe d'\OrganismeAccueil{} pour m'avoir accueilli et orienté sur un sujet à fort enjeu : intelligence artificielle générative, intégration cloud Microsoft/Google et sécurité des systèmes d'information.
+Mes remerciements vont aussi à Monsieur \textbf{\EncadrantEntreprise{}} et à l'équipe d'\OrganismeAccueil{}, qui m'ont confié un sujet concret --- agent IA, messagerie cloud et sécurité --- et m'ont accompagné sur le terrain technique.
 
-Je remercie également l'ensemble des enseignants du département Génie Logiciel (SAE) pour la formation reçue, ainsi que les membres du jury pour l'évaluation de ce rapport.
+Enfin, je remercie les enseignants du département Génie Logiciel (SAE) pour la formation reçue, ainsi que les membres du jury pour le temps consacré à l'évaluation de ce rapport.
 
 \vspace{1.2cm}
 \begin{flushright}
@@ -314,188 +298,212 @@ UML    & Unified Modeling Language \\
 \addcontentsline{toc}{chapter}{Introduction générale}
 \markboth{Introduction générale}{}
 
-Dans un contexte professionnel où le volume de courriels et de demandes de rendez-vous augmente, les équipes support et commerciales consacrent une part importante de leur temps au tri et à la réponse des messages. Cette charge réduit le temps disponible pour les tâches à forte valeur ajoutée et augmente les risques d'oubli, de retard ou d'incohérence dans les réponses.
+En entreprise, la messagerie reste le canal le plus sollicité : demandes clients, relances, pièces jointes, propositions de créneaux. Dans les équipes support ou commerciales, une part non négligeable de la journée part dans le tri des boîtes, la rédaction de réponses types et le suivi des non lus. Quand le volume monte, les délais s'allongent et les oublis apparaissent.
 
-L'émergence des modèles de langage (LLM) et des services cloud d'intelligence artificielle permet de concevoir des \emph{agents autonomes} capables d'assister l'humain : lecture des messages, synthèse, proposition de réponses, analyse de pièces jointes et orchestration d'actions contrôlées (brouillon, envoi, planification de réunion). Cependant, un déploiement en entreprise impose des exigences strictes : authentification, traçabilité, garde-fous de sécurité, et possibilité de reprise manuelle par un opérateur humain.
+Les LLM et les services cloud d'IA rendent envisageable un assistant capable de lire un message, d'en extraire l'essentiel, de proposer une réponse, d'analyser une pièce jointe ou de préparer une réunion. En revanche, passer d'une démo à un usage réel n'est pas anodin : il faut authentifier correctement, tracer chaque décision, bloquer les contenus risqués et laisser un humain reprendre la main dès que le cas le mérite.
 
-Ce rapport documente le projet \textbf{PFE Agent}, réalisé chez \OrganismeAccueil{}, visant une plateforme d'agent IA auto-hébergée intégrant \textbf{Gmail} et \textbf{Microsoft Outlook/Teams}, un moteur de décision (policy, scoring, règles métier), des services Azure (OpenAI, Content Safety, Document Intelligence), une persistance \textbf{MongoDB}, ainsi que deux espaces web React distincts : \textbf{administration AIOps} et \textbf{espace employé} avec intervention humaine sur les réponses.
+Le présent rapport décrit \textbf{\NomProduit{}}, développé chez \OrganismeAccueil{}. La plateforme s'appuie sur \textbf{Gmail} et \textbf{Outlook/Teams}, un moteur de règles et de scoring, Azure (OpenAI, Content Safety, Document Intelligence), \textbf{MongoDB} pour la persistance, et deux interfaces React : un tableau de bord \textbf{AIOps} pour l'administrateur, et un espace \textbf{employé} pour la validation humaine.
 
-Le rapport comporte quatre parties : présentation générale du projet ; analyse et spécification des besoins ; conception ; réalisation technique, interfaces et validation. Une conclusion générale présente les perspectives d'évolution (webhooks, RAG, déploiement Kubernetes).
+Le document s'organise ainsi : une introduction, trois chapitres de cadrage (contexte, besoins, conception), \textbf{quatre chapitres de réalisation} qui regroupent les livraisons Scrum, puis une conclusion et la bibliographie.
 % ==================== CHAPITRE 1 ====================
-\chapter{Présentation générale du projet}
+\chapter{Présentation générale}
 
 \section{Introduction}
-Ce chapitre situe le projet dans son cadre académique (ESPRIT, option Génie Logiciel SAE) et professionnel (INSOMEA), présente la problématique, les objectifs et la méthodologie adoptée.
+Avant d'entrer dans le détail technique, il faut situer le stage : cadre ESPRIT (Génie Logiciel SAE), entreprise d'accueil INSOMEA, problème traité, choix par rapport à l'existant, et manière dont le travail a été organisé.
 
-\section{Présentation du sujet}
+\section{Cadre général du stage}
+Ce travail s'inscrit dans mon projet de fin d'études en vue de l'obtention du \Diplome{} à \Etablissement{}, année universitaire \AnneeUniversitaire{}. Le stage s'est déroulé chez \OrganismeAccueil{}, intégrateur cloud Microsoft orienté Modern Workplace.
 
-\subsection{Cadre du projet}
-Le projet s'inscrit dans le cadre du PFE pour l'obtention du diplôme de \Diplome{} à \Etablissement{}, année universitaire \AnneeUniversitaire{}. Il a été réalisé en stage chez \OrganismeAccueil{}, intégrateur cloud Microsoft et acteur des solutions Modern Workplace.
+\section{Présentation de l'organisme d'accueil}
+\OrganismeAccueil{} intervient sur Azure, Microsoft 365, la modernisation des postes, la cybersécurité cloud et la formation. En tant que partenaire Microsoft, elle accompagne des clients locaux et régionaux dans leur transformation numérique.
 
-\subsection{Présentation de l'organisme d'accueil}
-\OrganismeAccueil{} est spécialisée dans les solutions IT cloud (Microsoft Azure, Microsoft 365), la modernisation des postes de travail, la cybersécurité cloud et la formation certifiante. L'entreprise accompagne des organisations locales et régionales dans leur transformation numérique, en tant que partenaire Microsoft. Le PFE Agent s'inscrit dans une démarche d'innovation interne visant à démontrer un assistant messagerie \emph{production-ready}, aligné sur les bonnes pratiques de sécurité, d'observabilité et de gouvernance des données.
+\subsection{Services proposés}
+Au quotidien, l'équipe travaille sur l'intégration M365/Azure, le poste de travail, la sécurité cloud et l'accompagnement client. \NomProduit{} est né d'un besoin interne : disposer d'un assistant messagerie déployable en propre, avec un niveau de contrôle sur la sécurité et l'audit que les outils SaaS grand public ne donnent pas toujours.
+
+\section{Présentation du projet}
+\subsection{Objectif général du projet}
+L'objectif était de construire un agent capable d'automatiser, de façon \textbf{contrôlée}, le traitement des mails professionnels (Gmail / Outlook) et la prise de rendez-vous, tout en laissant l'humain intervenir sur les cas sensibles.
 
 \subsection{Problématique}
-Les équipes traitent des flux hétérogènes : demandes clients, réclamations, pièces jointes contractuelles, sollicitations de rendez-vous. Les limites des approches manuelles sont :
+Sur le terrain, les boîtes mélangent demandes commerciales, réclamations, PDF contractuels et invitations de réunion. Traiter tout à la main pose vite des limites :
 \begin{itemize}[leftmargin=*,nosep]
-  \item délais de réponse variables selon la charge ;
-  \item risque d'oubli sur les messages non lus ;
-  \item absence de traçabilité centralisée (envoi vs brouillon vs relecture humaine) ;
-  \item difficulté d'intégration multi-boîtes (Gmail et Microsoft 365) ;
-  \item enjeux de sécurité : phishing, injection de prompt, fuite de données sensibles.
+  \item délais qui varient selon la charge du jour ;
+  \item messages non lus qui passent entre les mailles ;
+  \item peu de vue d'ensemble sur ce qui a été envoyé, mis en brouillon ou renvoyé à un collègue ;
+  \item difficulté à piloter à la fois Gmail et Microsoft 365 ;
+  \item risques classiques : phishing, prompt injection, fuite d'informations.
 \end{itemize}
-Les assistants grand public ne répondent pas aux contraintes d'entreprise : hébergement maîtrisé, allowlist d'expéditeurs, audit, mode brouillon, et séparation claire entre rôles \emph{administrateur} et \emph{employé}.
+La question qui a guidé le stage : comment concevoir un agent fiable, auditable et auto-hébergeable, qui aide vraiment sur la messagerie sans sacrifier la sécurité ni la reprise humaine ?
 
-\subsection{Objectifs du projet}
+\subsection{Objectifs détaillés}
 \begin{enumerate}[leftmargin=*,nosep]
-  \item Concevoir une architecture \textbf{Gateway + Worker + Outils} extensible ;
-  \item Automatiser le traitement des mails Gmail et Outlook via une file MongoDB ;
-  \item Générer des réponses en français via \textbf{Azure OpenAI} (sortie JSON structurée) ;
-  \item Appliquer des garde-fous : Content Safety, anti-phishing, scoring, règles métier ;
-  \item Bloquer toute réaction automatique sur les \textbf{emails importants} (seuil configurable) ;
-  \item Permettre l'\textbf{intervention humaine} : approuver, modifier ou rejeter une réponse ;
-  \item Lier chaque employé à une \textbf{boîte mail supervisée} et filtrer les messages visibles ;
+  \item Mettre en place une architecture \textbf{Gateway + Worker + Outils} évolutive ;
+  \item Automatiser Gmail et Outlook via une file MongoDB ;
+  \item Produire des réponses en français avec \textbf{Azure OpenAI} (JSON structuré) ;
+  \item Brancher Content Safety, anti-phishing, scoring et règles métier ;
+  \item Couper l'auto-réponse dès qu'un mail est jugé \textbf{important} (seuil réglable) ;
+  \item Offrir à l'employé d'\textbf{approuver}, \textbf{modifier} ou \textbf{rejeter} une proposition ;
+  \item Lier chaque compte à une \textbf{boîte supervisée} et ne montrer que les messages concernés ;
   \item Extraire les pièces jointes (PDF, DOCX, OCR Document Intelligence) ;
-  \item Créer des réunions (Google Meet ou Microsoft Teams) ;
-  \item Fournir un dashboard AIOps et un espace employé React avec authentification JWT/SSO.
+  \item Créer des réunions Meet ou Teams ;
+  \item Livrer un dashboard AIOps et un portail employé React (JWT / SSO).
 \end{enumerate}
 
-\subsection{Méthodologie}
-Le projet a été conduit selon le cadre \textbf{Agile Scrum}~\cite{scrum}, choisi pour livrer un agent IA \textbf{robuste}, \textbf{sécurisé} et \textbf{évolutif}, étape par étape. Scrum offre un rythme itératif et incrémental : chaque sprint produit un incrément testable, inspecté avec l'encadrement, puis adapté. Dans le contexte d'un stage PFE (équipe réduite, double suivi académique et entreprise), le cadre a été adapté sans dogmatisme, tout en conservant les piliers Scrum.
+\section{Étude préalable}
+\subsection{Étude de l'existant}
+Du côté marché et outillage, plusieurs pistes existent :
+\begin{itemize}[leftmargin=*,nosep]
+  \item \textbf{Microsoft Copilot for M365} : très intégré, mais lié aux licences et peu ouvert pour une policy maison fine ;
+  \item \textbf{Gemini dans Gmail} : pratique pour rédiger, sans file de jobs ni audit au niveau que nous voulions ;
+  \item \textbf{Power Automate / Zapier} : efficaces pour des scénarios figés, moins adaptés à un agent LLM avec scoring ;
+  \item \textbf{LangChain, AutoGen}, etc. : utiles comme briques, mais il reste tout le travail Gmail/Graph, sécurité, UI et persistance.
+\end{itemize}
+
+\subsection{Critique de l'existant}
+\begin{table}[htbp]
+  \centering
+  \caption{Analyse comparative des solutions existantes}
+  \small
+  \begin{tabular}{@{}p{3.2cm}p{5.2cm}p{5.2cm}@{}}
+    \toprule
+    \textbf{Solution} & \textbf{Points forts} & \textbf{Limites} \\
+    \midrule
+    Copilot M365 & Intégration native M365 & Licences, faible custom policy \\
+    Gemini Gmail & Aide contextuelle rapide & Pas de file jobs / audit fine \\
+    Power Automate & Automatisation no-code & Peu adapté agent LLM + scoring \\
+    LangChain / AutoGen & Flexibilité développeur & Intégration sécu / UI à construire \\
+    \bottomrule
+  \end{tabular}
+  \label{tab:comparatif-existant}
+\end{table}
+En pratique, les offres SaaS peinent à couvrir à la fois un mode brouillon systématique, un audit détaillé et une séparation claire des rôles. C'est ce qui a motivé une solution modulaire, hébergée chez nous.
+
+\subsection{Solution proposée}
+\textbf{\NomProduit{}} s'articule autour de :
+\begin{itemize}[leftmargin=*,nosep]
+  \item un \textbf{backend Python/FastAPI}~\cite{fastapi} (API, worker asyncio, pollers Gmail et Outlook) ;
+  \item \textbf{MongoDB}~\cite{mongo} pour les jobs, l'audit, la mémoire de conversation et les comptes ;
+  \item les connecteurs \textbf{Gmail API}~\cite{gmail} et \textbf{Microsoft Graph}~\cite{graph} ;
+  \item Azure : OpenAI~\cite{openai}, Content Safety~\cite{contentsafety}, Document Intelligence ;
+  \item une SPA \textbf{React}~\cite{react} (admin AIOps + espace employé, JWT/SSO).
+\end{itemize}
+Le fil conducteur côté traitement : \emph{extraction $\rightarrow$ importance $\rightarrow$ [LLM] $\rightarrow$ contrôles sécurité $\rightarrow$ brouillon ou envoi $\rightarrow$ revue humaine si besoin}.
+
+\section{Méthodologie de travail}
+Pour avancer sans tout livrer d'un coup, j'ai suivi un cadre \textbf{Agile Scrum}~\cite{scrum} adapté au stage : équipe réduite, double encadrement (ESPRIT et INSOMEA). L'idée n'était pas d'appliquer Scrum au pied de la lettre, mais de garder un rythme : chaque période produit quelque chose de testable, qu'on montre, qu'on discute, puis qu'on ajuste.
 
 \subsubsection{Cadre Scrum : cycle d'un sprint}
-La Figure~\ref{fig:scrum-cadre} synthétise le cycle retenu. Un sprint suit cinq étapes structurantes, complétées par un point quotidien court :
+La Figure~\ref{fig:scrum-cadre} résume le cycle retenu. Concrètement, une itération enchaîne :
 
 \begin{enumerate}[leftmargin=*]
-  \item \textbf{Planification} --- définition de l'objectif du sprint et des tâches associées (ex.\ « activer le polling Gmail » ou « brancher Content Safety ») ;
-  \item \textbf{Développement} --- codage, intégrations cloud (Azure, Google, Microsoft) et fonctionnalités métier ;
-  \item \textbf{Test \& validation} --- contrôles qualité, sécurité et non-régression (pytest, essais manuels sur boîtes de test) ;
-  \item \textbf{Revue du sprint} --- démonstration des livrables et feedback métier (encadrant entreprise / académique) ;
-  \item \textbf{Rétrospective} --- identification des freins (secrets OAuth, quotas API, UX) et actions d'amélioration.
+  \item \textbf{Planification} --- fixer l'objectif (par ex.\ brancher le polling Gmail ou Content Safety) et découper les tâches ;
+  \item \textbf{Développement} --- code, intégrations Azure/Google/Microsoft, écrans ;
+  \item \textbf{Test \& validation} --- pytest, essais manuels sur boîtes de test, contrôles de non-régression ;
+  \item \textbf{Revue} --- démo devant l'encadrant entreprise et/ou académique ;
+  \item \textbf{Rétrospective} --- noter ce qui bloque (tokens OAuth, quotas, UX) et corriger le tir.
 \end{enumerate}
-Le \textbf{Daily Scrum} (point quotidien d'environ 15~minutes) maintient la synchronisation : avancement, blocages, priorités du jour.
+Un point quotidien court (environ 15~minutes) servait à recaler priorités et blocages.
 
-\includefiagram{slide-methodologie-cadre.png}{0.98\textwidth}{Cadre Scrum appliqué au PFE Agent — cycle de sprint, principes clés et organisation de l'équipe}{fig:scrum-cadre}
+\includefiagram{slide-methodologie-cadre.png}{0.98\textwidth}{Cadre Scrum appliqué à INSOMEA Assistant — cycle de sprint, principes clés et organisation de l'équipe}{fig:scrum-cadre}
 
 \subsubsection{Principes clés}
-Quatre principes ont guidé les décisions techniques et organisationnelles (Figure~\ref{fig:scrum-cadre}) :
+Quatre repères ont orienté les choix (Figure~\ref{fig:scrum-cadre}) :
 \begin{itemize}[leftmargin=*]
-  \item \textbf{Transparence} --- vision claire de la progression (backlog, statuts de jobs MongoDB, journal d'audit, dashboard AIOps) ;
-  \item \textbf{Inspection} --- vérification régulière des incréments (demos, tests, relecture des traces) ;
-  \item \textbf{Adaptation} --- ajustement continu du backlog face aux contraintes réelles (quotas Azure, SSO, intervention humaine) ;
-  \item \textbf{Livraison incrémentale} --- valeur livrable à chaque sprint, et non uniquement de la documentation.
+  \item \textbf{Transparence} --- backlog visible, statuts MongoDB, audit, dashboard ;
+  \item \textbf{Inspection} --- demos régulières et relecture des traces ;
+  \item \textbf{Adaptation} --- le backlog bougeait dès qu'un quota Azure ou un besoin SSO changeait la donne ;
+  \item \textbf{Livraison incrémentale} --- chaque sprint devait laisser quelque chose d'utilisable, pas seulement des slides.
 \end{itemize}
 
 \subsubsection{Organisation de l'équipe}
-Les rôles Scrum ont été adaptés au contexte du stage :
+Les rôles Scrum ont été redistribués au format stage :
 \begin{itemize}[leftmargin=*]
-  \item \textbf{Product Owner} --- encadrant entreprise : vision produit, priorités métier, validation des démonstrations ;
-  \item \textbf{Scrum Master} --- l'étudiant : facilitation, suivi des risques, levée des blocages, communication avec les parties prenantes ;
-  \item \textbf{Équipe de développement} --- l'étudiant : conception, code, tests, interfaces et documentation ;
-  \item \textbf{Stakeholders} --- jury / enseignants ESPRIT et équipe INSOMEA.
+  \item \textbf{Product Owner} --- encadrant entreprise : priorités métier et validation des demos ;
+  \item \textbf{Scrum Master} --- l'étudiant : suivi des risques, communication, déblocage ;
+  \item \textbf{Développement} --- conception, code, tests, UI et documentation (même personne) ;
+  \item \textbf{Stakeholders} --- jury / enseignants ESPRIT et collègues INSOMEA.
 \end{itemize}
 
 \subsubsection{Flux de travail et roadmap des huit sprints}
-Le flux classique \emph{Product Backlog} $\rightarrow$ \emph{Sprint Backlog} $\rightarrow$ \emph{Incrément} structure le travail : les fonctionnalités sont priorisées, découpées en tâches du sprint courant, puis livrées et testées. La Figure~\ref{fig:scrum-sprints} présente la roadmap des \textbf{huit sprints} du projet.
+Le schéma \emph{Product Backlog} $\rightarrow$ \emph{Sprint Backlog} $\rightarrow$ \emph{Incrément} a structuré le planning. La Figure~\ref{fig:scrum-sprints} montre la roadmap des \textbf{huit sprints} ; plus loin dans le rapport, ces itérations sont regroupées en quatre chapitres de réalisation pour alléger la lecture.
 
-\includefiagram{slide-methodologie-sprints.png}{0.98\textwidth}{Roadmap des huit sprints et bénéfices de l'approche Agile pour le PFE Agent}{fig:scrum-sprints}
+\includefiagram{slide-methodologie-sprints.png}{0.98\textwidth}{Roadmap des huit sprints et bénéfices de l'approche Agile pour INSOMEA Assistant}{fig:scrum-sprints}
 
 \begin{description}[leftmargin=2.6cm,style=nextline]
-  \item[Sprint 1 --- Architecture \& installation] Socle technique : dépôt, environnement, structure FastAPI / MongoDB, premiers endpoints.
-  \item[Sprint 2 --- Gmail \& polling] Lecture des mails Gmail, création de jobs et file d'attente MongoDB.
-  \item[Sprint 3 --- Worker \& orchestration] Boucle asynchrone, logique \texttt{process\_job}, enchaînement extraction $\rightarrow$ décision.
-  \item[Sprint 4 --- Azure OpenAI] Intégration LLM, prompts et génération de réponses JSON structurées.
-  \item[Sprint 5 --- Sécurité \& Content Safety] Anti-phishing, policies, scoring, Content Safety et garde-fous.
-  \item[Sprint 6 --- Dashboard \& interface] SPA React : espace administration AIOps et espace employé.
-  \item[Sprint 7 --- Monitoring, audit \& traces] Observabilité, métriques, journal d'audit et corrélation par \texttt{trace\_id}.
-  \item[Sprint 8 --- Meetings automatiques] Création de réunions (Google Meet / Microsoft Teams) depuis le portail.
+  \item[Sprint 1 --- Architecture \& installation] Socle : dépôt, FastAPI / MongoDB, premiers endpoints.
+  \item[Sprint 2 --- Gmail \& polling] Lecture Gmail, création de jobs.
+  \item[Sprint 3 --- Worker \& orchestration] Boucle asyncio, \texttt{process\_job}.
+  \item[Sprint 4 --- Azure OpenAI] LLM et réponses JSON.
+  \item[Sprint 5 --- Sécurité \& Content Safety] Phishing, policy, Content Safety.
+  \item[Sprint 6 --- Dashboard \& interface] SPA React admin / employé.
+  \item[Sprint 7 --- Monitoring, audit \& traces] Observabilité et \texttt{trace\_id}.
+  \item[Sprint 8 --- Planification des rendez-vous] Création Meet / Teams depuis le portail.
 \end{description}
 
 \subsubsection{Bénéfices concrets}
-Cette organisation a permis :
+Cette façon de travailler a surtout permis :
 \begin{itemize}[leftmargin=*]
-  \item une \textbf{flexibilité} face à l'évolution des besoins (intervention humaine, seuil d'importance, SSO) ;
-  \item une \textbf{livraison rapide de valeur} (MVP Gmail puis enrichissements successifs) ;
-  \item une \textbf{qualité et une sécurité continues} à chaque incrément ;
-  \item une \textbf{visibilité du progrès} pour INSOMEA et ESPRIT (demos, backlog, traces).
+  \item d'absorber les changements (seuil d'importance, SSO, revue humaine) sans tout reprendre ;
+  \item de montrer vite un MVP Gmail puis d'enrichir ;
+  \item d'intégrer sécurité et tests à chaque incrément ;
+  \item de garder INSOMEA et ESPRIT au courant via demos et traces.
 \end{itemize}
-
-\section{Étude de l'existant}
-
-\subsection{Solutions du marché}
-\textbf{Microsoft Copilot for M365} : assistant intégré, dépendant des licences et peu personnalisable côté policy. \textbf{Gemini dans Gmail} : aide contextuelle sans file de jobs traçable. \textbf{Power Automate / Zapier} : scénarios rigides, peu orientés agent LLM avec scoring. \textbf{Frameworks open source} (LangChain, AutoGen) : flexibles mais nécessitent une intégration complète Gmail/Graph, sécurité et persistance.
-
-\subsection{Critiques et positionnement}
-Les solutions SaaS limitent l'audit granulaire, le mode brouillon systématique et la séparation des rôles. Le projet apporte une solution modulaire, auto-hébergée, avec intervention humaine et seuil d'importance des emails.
-
-\section{Solution envisagée}
-\textbf{PFE Agent} (INSOMEA Assistant) comprend les composants suivants :
-\begin{itemize}[leftmargin=*,nosep]
-  \item un \textbf{backend Python/FastAPI}~\cite{fastapi} : gateway HTTP, worker asynchrone, pollers Gmail et Outlook ;
-  \item une base \textbf{MongoDB}~\cite{mongo} : file de jobs, journal d'audit, mémoire de conversation, comptes utilisateurs ;
-  \item des \textbf{connecteurs} Gmail API~\cite{gmail} et Microsoft Graph~\cite{graph} (mail, calendrier, Teams) ;
-  \item des services \textbf{Azure} : OpenAI~\cite{openai}, Content Safety~\cite{contentsafety}, Document Intelligence (OCR) ;
-  \item une application \textbf{React}~\cite{react} (\texttt{pfe\_agent}) avec deux espaces : administration AIOps et portail employé (JWT/SSO Microsoft).
-\end{itemize}
-Le pipeline suit la logique : \emph{extraction $\rightarrow$ importance $\rightarrow$ [LLM] $\rightarrow$ sécurité $\rightarrow$ brouillon/envoi $\rightarrow$ intervention humaine si besoin}.
 
 \section{Conclusion}
-Le contexte et la valeur ajoutée du projet sont posés. Le chapitre suivant formalise les besoins.
+Le cadre du stage, le positionnement d'\OrganismeAccueil{}, la problématique messagerie et l'étude de l'existant permettent de comprendre pourquoi une solution auto-hébergée a été retenue plutôt qu'un simple outil SaaS. La méthodologie Scrum, adaptée à une équipe réduite, a servi de fil conducteur pour livrer des incréments testables et les faire valider par l'encadrement.
+
+Sur cette base, le chapitre suivant formalise les acteurs, les besoins fonctionnels et non fonctionnels, les cas d'utilisation et le Product Backlog --- autrement dit le contrat fonctionnel du projet avant d'entrer dans la conception technique.
 
 % ==================== CHAPITRE 2 ====================
 \chapter{Analyse et spécification des besoins}
 
 \section{Introduction}
-Ce chapitre identifie les acteurs, les besoins fonctionnels et non fonctionnels, et la modélisation UML.
+Une fois le contexte posé, il fallait clarifier \emph{qui} utilise la plateforme, \emph{quoi} elle doit faire, et sous quelles contraintes. Ce chapitre fixe les acteurs, les besoins (fonctionnels et non fonctionnels), les cas d'utilisation UML et le Product Backlog.
 
-\section{Analyse des besoins}
-
-\subsection{Identification des acteurs}
+\section{Identification des acteurs de notre application}
 \begin{itemize}[leftmargin=*,nosep]
-  \item \textbf{Administrateur} : supervision AIOps, métriques, safe mode, replay de jobs ;
-  \item \textbf{Employé} : consultation des messages de sa boîte supervisée, validation ou rejet des réponses ;
-  \item \textbf{Contact métier} : expéditeur de mails traités par l'agent ;
-  \item \textbf{Agent système} : worker, pollers, LLM et outils ;
+  \item \textbf{Administrateur} : suit l'agent (métriques, safe mode, replay) ;
+  \item \textbf{Employé} : voit les messages de sa boîte supervisée et valide ou refuse les propositions ;
+  \item \textbf{Contact métier} : personne qui écrit à la boîte traitée par l'agent ;
+  \item \textbf{Agent système} : pollers, worker, LLM et outils ;
   \item \textbf{Services externes} : Google, Microsoft Graph, Azure.
 \end{itemize}
 
-\subsection{Besoins fonctionnels}
+\section{Besoins fonctionnels}
 \begin{enumerate}[leftmargin=*,nosep]
   \item \textbf{BF1} -- Poller Gmail/Outlook et créer des jobs \texttt{gmail\_incoming} / \texttt{outlook\_incoming}.
-  \item \textbf{BF2} -- Extraire corps et pièces jointes (PDF, DOCX, OCR).
-  \item \textbf{BF3} -- Évaluer l'\textbf{importance} d'un email ; si score $\geq$ seuil, pas de réponse LLM automatique.
+  \item \textbf{BF2} -- Extraire le corps et les pièces jointes (PDF, DOCX, OCR).
+  \item \textbf{BF3} -- Noter l'\textbf{importance} ; au-delà du seuil, pas de réponse LLM automatique.
   \item \textbf{BF4} -- Générer une réponse structurée (texte, confiance, drapeaux) via LLM.
   \item \textbf{BF5} -- Appliquer règles, allowlist, anti-phishing, Content Safety, scoring.
-  \item \textbf{BF6} -- Décider brouillon ou envoi selon policy et modes \texttt{draft}/\texttt{send}.
+  \item \textbf{BF6} -- Choisir brouillon ou envoi selon la policy et les modes \texttt{draft}/\texttt{send}.
   \item \textbf{BF7} -- Assigner les jobs à l'employé lié à \texttt{AGENT\_MAILBOX\_EMAIL}.
-  \item \textbf{BF8} -- Permettre à l'employé d'\textbf{approuver}, \textbf{modifier et envoyer}, ou \textbf{rejeter} une réponse.
-  \item \textbf{BF9} -- Authentification JWT, inscription employé, SSO Microsoft, rôles admin/employé séparés.
-  \item \textbf{BF10} -- Créer des réunions (Google Meet ou Teams).
+  \item \textbf{BF8} -- Laisser l'employé \textbf{approuver}, \textbf{modifier et envoyer}, ou \textbf{rejeter}.
+  \item \textbf{BF9} -- Authentification JWT, inscription, SSO Microsoft, rôles séparés.
+  \item \textbf{BF10} -- Créer des réunions Meet ou Teams.
   \item \textbf{BF11} -- API admin : statut, audit, traces, coûts, sécurité, performance, replay.
-  \item \textbf{BF12} -- Branding HTML des réponses (logo et signature INSOMEA).
+  \item \textbf{BF12} -- Branding HTML (logo et signature INSOMEA).
 \end{enumerate}
 
-\subsection{Besoins non fonctionnels}
+\section{Besoins non fonctionnels}
 \begin{itemize}[leftmargin=*,nosep]
-  \item \textbf{BNF1 Sécurité} : JWT, secrets en \texttt{.env}, OAuth, séparation stricte des espaces admin/employé ;
+  \item \textbf{BNF1 Sécurité} : JWT, secrets en \texttt{.env}, OAuth, cloisonnement admin/employé ;
   \item \textbf{BNF2 Traçabilité} : \texttt{audit\_log}, \texttt{trace\_id}, événements \texttt{human\_review\_*} ;
   \item \textbf{BNF3 Performance} : worker asyncio, circuit breaker Azure ;
   \item \textbf{BNF4 Disponibilité} : endpoint \texttt{/health} ;
   \item \textbf{BNF5 Maintenabilité} : modules \texttt{tools/}, routers séparés ;
-  \item \textbf{BNF6 Déploiement} : Docker Compose (MongoDB + API) reproductible ;
+  \item \textbf{BNF6 Déploiement} : Docker Compose reproductible ;
   \item \textbf{BNF7 Tests} : pytest sur règles, scoring, importance, périmètre employé.
 \end{itemize}
 
-\section{Modélisation des besoins}
-
-\subsection{Diagramme de cas d'utilisation}
-La Figure~\ref{fig:uc-general} modélise les interactions entre les acteurs \textbf{Administrateur}, \textbf{Employé}, \textbf{Agent IA} et les systèmes externes (Microsoft Graph, Google Calendar, Azure OpenAI). L'agent traite les emails entrants via des cas inclus (extraction, détection d'importance, anti-phishing, Content Safety). La génération de réponse peut être étendue par l'analyse OCR des pièces jointes. L'employé intervient sur les messages supervisés (validation, modification, rejet) et peut planifier des réunions.
+\section{Diagramme des cas d'utilisation}
+La Figure~\ref{fig:uc-general} montre comment administrateur, employé et agent IA interagissent avec Graph, Google Calendar et Azure OpenAI. Les cas inclus (extraction, importance, phishing, Content Safety) précisent le traitement d'un mail entrant ; l'OCR étend la génération quand une pièce jointe est présente. Côté employé, on retrouve validation, modification, rejet et planification de réunion.
 
 \includefiagram{usecase-general.png}{0.98\textwidth}{Diagramme de cas d'utilisation — INSOMEA Assistant Agent mail}{fig:uc-general}
 
 \subsection{Description des cas d'utilisation principaux}
 
-\begin{table}[htbp]
+\begin{table}[H]
   \centering
   \caption{Synthèse des cas d'utilisation par acteur}
   \small
@@ -512,12 +520,16 @@ La Figure~\ref{fig:uc-general} modélise les interactions entre les acteurs \tex
   \label{tab:uc-synthese}
 \end{table}
 
+\Needspace{12cm}
 \subsection{Cas d'utilisation détaillé — traitement email entrant}
-\begin{table}[htbp]
+Voici le chemin nominal : du message détecté jusqu'à la décision (envoi, brouillon ou revue humaine).
+
+\begin{table}[H]
   \centering
   \caption{Cas d'utilisation « Traiter un email entrant (Gmail / Outlook) »}
   \small
-  \begin{tabular}{@{}p{3.5cm}p{10cm}@{}}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}p{3.2cm}p{11.2cm}@{}}
     \toprule
     \textbf{Acteur principal} & Agent système (déclenché par le poller) \\
     \textbf{Préconditions} & OAuth valide, outil activé, MongoDB disponible, boîte configurée \\
@@ -528,18 +540,23 @@ La Figure~\ref{fig:uc-general} modélise les interactions entre les acteurs \tex
     & 4. Évaluation d'importance : si score $\geq$ seuil $\rightarrow$ \texttt{needs\_review} sans LLM.\\
     & 5. Sinon : LLM génère une réponse JSON, policy et garde-fous s'appliquent.\\
     & 6. Création brouillon ou envoi + marquage lu + audit. \\
+    \textbf{Alternatives} & Expéditeur hors allowlist $\rightarrow$ \texttt{skipped} ; échec technique $\rightarrow$ \texttt{failed} \\
     \textbf{Postconditions} & Statut \texttt{done\_sent}, \texttt{done\_draft\_only} ou \texttt{needs\_review} \\
     \bottomrule
   \end{tabular}
   \label{tab:uc-email}
 \end{table}
 
+\Needspace{11cm}
 \subsection{Cas d'utilisation détaillé — intervention humaine}
-\begin{table}[htbp]
+Quand le job est en revue (mail important, risque élevé ou mode brouillon), l'employé doit trancher avant tout envoi.
+
+\begin{table}[H]
   \centering
   \caption{Cas d'utilisation « Intervention humaine sur un message »}
   \small
-  \begin{tabular}{@{}p{3.5cm}p{10cm}@{}}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}p{3.2cm}p{11.2cm}@{}}
     \toprule
     \textbf{Acteur} & Employé authentifié (boîte supervisée configurée) \\
     \textbf{Préconditions} & Job en statut \texttt{needs\_review} ou \texttt{done\_draft\_only} ; employé assigné \\
@@ -549,56 +566,71 @@ La Figure~\ref{fig:uc-general} modélise les interactions entre les acteurs \tex
     & 3. Il approuve, modifie la réponse ou rejette.\\
     & 4. Le système envoie via Gmail/Graph ou marque \texttt{human\_rejected}.\\
     & 5. Audit \texttt{human\_review\_sent} ou \texttt{human\_review\_rejected}. \\
+    \textbf{Alternatives} & Régénération IA avant édition ; planification d'une réunion associée \\
     \textbf{Postconditions} & Statut \texttt{done\_human\_sent} ou \texttt{human\_rejected} \\
     \bottomrule
   \end{tabular}
   \label{tab:uc-humain}
 \end{table}
 
-\section{Planification}
-\begin{table}[htbp]
+\Needspace{14cm}
+\section{Product Backlog}
+Le tableau ci-dessous liste les user stories retenues, avec l'acteur et la période de réalisation prévue.
+
+\begin{table}[H]
   \centering
-  \caption{Planification par sprint (journal de bord)}
-  \normalsize
-  \begin{tabular}{@{}clp{7.0cm}@{}}
+  \caption{Product Backlog — INSOMEA Assistant}
+  \scriptsize
+  \begin{tabular}{@{}clp{7.0cm}cc@{}}
     \toprule
-    Période & Sprint & Livrables principaux \\
+    ID & Acteur & User story & Priorité & Sprint \\
     \midrule
-    Fév. 2026 & S1 & Architecture, installation, socle FastAPI / MongoDB \\
-    Fév.--mars & S2 & Gmail \& polling, file de jobs \\
-    Mars 2026 & S3 & Worker, orchestration \texttt{process\_job} \\
-    Mars--avr. & S4 & Azure OpenAI, réponses JSON structurées \\
-    Avr. 2026 & S5 & Sécurité, Content Safety, anti-phishing \\
-    Mai 2026 & S6 & Dashboard React admin / employé \\
-    Juin 2026 & S7 & Monitoring, audit, traces, métriques \\
-    Juil. 2026 & S8 & Meetings (Meet/Teams), Docker, tests, rapport \\
+    AD-01 & Admin & S'authentifier et superviser le statut de l'agent & Haute & 6--7 \\
+    AD-02 & Admin & Consulter audits, traces, coûts et sécurité & Haute & 7 \\
+    AD-03 & Admin & Activer le safe mode / rejouer un job & Haute & 5--7 \\
+    EM-01 & Employé & S'authentifier (JWT / SSO) & Haute & 6 \\
+    EM-02 & Employé & Consulter les messages de sa boîte supervisée & Haute & 6 \\
+    EM-03 & Employé & Approuver / modifier / rejeter une réponse & Haute & 6 \\
+    EM-04 & Employé & Planifier une réunion Meet/Teams & Haute & 8 \\
+    AG-01 & Agent & Poller Gmail/Outlook et créer des jobs & Haute & 2 \\
+    AG-02 & Agent & Extraire corps et pièces jointes & Haute & 3 \\
+    AG-03 & Agent & Évaluer l'importance et bloquer l'auto-réponse & Haute & 5 \\
+    AG-04 & Agent & Générer une réponse JSON via Azure OpenAI & Haute & 4 \\
+    AG-05 & Agent & Appliquer Content Safety, phishing, policy & Haute & 5 \\
+    AG-06 & Agent & Décider brouillon / envoi / needs\_review & Haute & 5 \\
+    AG-07 & Agent & Branding HTML INSOMEA des réponses & Moyenne & 6 \\
+    SY-01 & Système & Persister jobs, audit et mémoire MongoDB & Haute & 1 \\
+    SY-02 & Système & Exposer API health / admin / employee & Haute & 1--6 \\
     \bottomrule
   \end{tabular}
+  \label{tab:product-backlog}
 \end{table}
 
 \section{Conclusion}
-Les besoins et acteurs sont formalisés ; la conception est détaillée au chapitre suivant.
+Ce chapitre a permis de fixer clairement le « qui fait quoi » : administrateur, employé, agent système et services externes. Les besoins fonctionnels (BF1 à BF12) et non fonctionnels (sécurité, traçabilité, performance, déploiement, tests) délimitent le périmètre attendu, tandis que les cas d'utilisation --- notamment le traitement d'un mail entrant et l'intervention humaine --- décrivent les scénarios critiques du métier.
 
-% ==================== CHAPITRE 3 (début) ====================
-\chapter{Conception}
+Le Product Backlog traduit ensuite ces besoins en user stories priorisées et rattachées aux sprints. C'est cette feuille de route qui guide la conception architecturelle du chapitre suivant, puis la réalisation concrète.
+
+% ==================== CHAPITRE 3 ====================
+\chapter{Conception et architecture du système}
 
 \section{Introduction}
-Ce chapitre présente l'architecture, le modèle de données et les flux principaux.
+Avec les besoins stabilisés, il restait à figer l'architecture, le modèle de données et les enchaînements principaux avant de coder sprint après sprint.
 
 \section{Architecture du système}
 
-\subsection{Vue d'ensemble}
-La Figure~\ref{fig:arch-complete} présente l'architecture complète : frontend React, gateway FastAPI, worker, pollers, MongoDB et services cloud (Azure, Google, Microsoft).
+\subsection{Architecture globale}
+La Figure~\ref{fig:arch-complete} donne la vue d'ensemble : interfaces React, gateway FastAPI, worker, pollers, MongoDB et services cloud (Azure, Google, Microsoft).
 
-\includefiagram{architecture-complete-pfe-agent.png}{0.98\textwidth}{Architecture complète — INSOMEA Assistant / PFE Agent}{fig:arch-complete}
+\includefiagram{architecture-complete-pfe-agent.png}{0.98\textwidth}{Architecture globale — INSOMEA Assistant}{fig:arch-complete}
 
 \subsection{Architecture physique}
-Le déploiement repose sur un hôte \texttt{uvicorn} (API + worker + pollers), MongoDB (local ou conteneur), et les API cloud Google, Microsoft et Azure. Le frontend React consomme l'API via JWT. La Figure~\ref{fig:arch-phys} détaille le déploiement physique : navigateur, serveur applicatif, base de données et services externes.
+En déploiement, on trouve un processus \texttt{uvicorn} (API + worker + pollers), MongoDB (local ou conteneur), et les API Google, Microsoft et Azure. Le frontend React appelle l'API avec un JWT. La Figure~\ref{fig:arch-phys} détaille cette disposition.
 
-\includefiagram{architecture-physique-pfe-agent.png}{0.92\textwidth}{Architecture physique du système PFE Agent}{fig:arch-phys}
+\includefiagram{architecture-physique-pfe-agent.png}{0.92\textwidth}{Architecture physique du système INSOMEA Assistant}{fig:arch-phys}
 
 \subsection{Architecture logique}
-Cinq couches : \textbf{Présentation} (React admin + employé) ; \textbf{API} (FastAPI, routers \texttt{/auth}, \texttt{/admin}, \texttt{/employee}) ; \textbf{Orchestration} (pollers, worker, \texttt{process\_job}) ; \textbf{Domaine} (policy, rules, scoring, \texttt{important\_email}, \texttt{human\_review}) ; \textbf{Persistance} (MongoDB). La Figure~\ref{fig:arch-log} illustre ces couches et les flux métier associés.
+Cinq couches se dégagent : \textbf{Présentation} (React admin + employé) ; \textbf{API} (routers \texttt{/auth}, \texttt{/admin}, \texttt{/employee}) ; \textbf{Orchestration} (pollers, worker, \texttt{process\_job}) ; \textbf{Domaine} (policy, rules, scoring, \texttt{important\_email}, \texttt{human\_review}) ; \textbf{Persistance} (MongoDB). La Figure~\ref{fig:arch-log} les met en regard des flux métier.
 
 \includefiagram{architecture-logique-pfe-agent.png}{0.92\textwidth}{Architecture logique — cinq couches et flux métier}{fig:arch-log}
 
@@ -606,10 +638,10 @@ Cinq couches : \textbf{Présentation} (React admin + employé) ; \textbf{API} (F
 
 \subsection{Collections MongoDB}
 \begin{itemize}[leftmargin=*,nosep]
-  \item \texttt{agent\_jobs} : file de traitement avec \texttt{jobType} (\texttt{GMAIL\_INCOMING}, \texttt{OUTLOOK\_INCOMING}), \texttt{status}, \texttt{mailbox\_email}, \texttt{assigned\_user\_id}, \texttt{payload}, \texttt{result} ;
-  \item \texttt{audit\_log} : événements (\texttt{llm\_decision}, \texttt{security\_alert}, \texttt{human\_review\_sent}, \texttt{tool\_used}) corrélés par \texttt{trace\_id} ;
-  \item \texttt{conversation\_memory} : résumé et points d'action par \texttt{conversationKey} (fil de discussion) ;
-  \item \texttt{users} : comptes avec rôle (\texttt{admin}/\texttt{employee}), \texttt{supervised\_mailbox}, \texttt{microsoft\_oid}.
+  \item \texttt{agent\_jobs} : file avec \texttt{jobType}, \texttt{status}, \texttt{mailbox\_email}, \texttt{assigned\_user\_id}, \texttt{payload}, \texttt{result} ;
+  \item \texttt{audit\_log} : événements (\texttt{llm\_decision}, \texttt{security\_alert}, \texttt{human\_review\_sent}, \texttt{tool\_used}) reliés par \texttt{trace\_id} ;
+  \item \texttt{conversation\_memory} : résumé et actions par \texttt{conversationKey} ;
+  \item \texttt{users} : rôle (\texttt{admin}/\texttt{employee}), \texttt{supervised\_mailbox}, \texttt{microsoft\_oid}.
 \end{itemize}
 
 \subsection{Statuts de job}
@@ -635,53 +667,49 @@ Cinq couches : \textbf{Présentation} (React admin + employé) ; \textbf{API} (F
 \end{table}
 
 \subsection{Diagramme de classes}
-La Figure~\ref{fig:classes} présente le modèle objet conceptuel : \texttt{AgentJob} au centre, lié à \texttt{EmailMessage}, \texttt{User}, \texttt{ConversationMemory}, \texttt{LLMReply}, \texttt{ImportanceAssessment}, \texttt{Meeting} et \texttt{AuditLog}. Les règles métier (\texttt{BusinessRule}) influencent l'évaluation d'importance et la décision d'envoi.
+La Figure~\ref{fig:classes} place \texttt{AgentJob} au centre, relié à \texttt{EmailMessage}, \texttt{User}, \texttt{ConversationMemory}, \texttt{LLMReply}, \texttt{ImportanceAssessment}, \texttt{Meeting} et \texttt{AuditLog}. Les \texttt{BusinessRule} influencent le score d'importance et la décision d'envoi.
 
 \includefiagram{diagramme-classes.png}{0.98\textwidth}{Diagramme de classes — INSOMEA Assistant}{fig:classes}
 
 \section{Diagrammes de séquences}
 
 \subsection{Traitement complet d'un email entrant}
-La Figure~\ref{fig:seq-gmail} détaille le flux depuis la réception du message jusqu'à l'envoi ou l'intervention humaine. Deux branches \texttt{alt} sont distinguées : email important (score $\geq$ seuil) $\rightarrow$ \texttt{needs\_review} et validation employé via l'API FastAPI ; email standard $\rightarrow$ pipeline LLM, Content Safety, anti-phishing, puis brouillon ou envoi.
+La Figure~\ref{fig:seq-gmail} suit le message depuis sa réception jusqu'à l'envoi ou la revue humaine. Deux branches \texttt{alt} : mail important $\rightarrow$ \texttt{needs\_review} puis validation via l'API ; mail standard $\rightarrow$ LLM, Content Safety, anti-phishing, puis brouillon ou envoi.
 
 \includefiagram{sequence-gmail.png}{0.98\textwidth}{Diagramme de séquence — traitement email INSOMEA Assistant}{fig:seq-gmail}
 
 \subsection{Création d'une réunion Teams ou Google Meet}
-Le module \texttt{meeting\_orchestrator} sélectionne le backend (\texttt{MEETING\_BACKEND=google|microsoft}), consulte les créneaux occupés via l'API calendrier, puis crée un événement avec lien de réunion (Meet ou Teams). L'employé déclenche cette action depuis le portail via \texttt{POST /employee/meetings/create}.
+Le module \texttt{meeting\_orchestrator} lit \texttt{MEETING\_BACKEND}, consulte le calendrier, crée l'événement et renvoie le lien Meet ou Teams. L'appel part du portail employé (\texttt{POST /employee/meetings/create}).
 
 \section{Pipeline de décision}
-Le worker (\texttt{process\_job}) enchaîne les étapes suivantes :
+Dans \texttt{process\_job}, l'ordre retenu est le suivant :
 \begin{enumerate}[leftmargin=*,nosep]
-  \item \textbf{Extraction} : corps du message, métadonnées (expéditeur, sujet, fil), pièces jointes (PDF, DOCX, images via Document Intelligence) ;
-  \item \textbf{Importance} : score 0--10 (\texttt{assess\_email\_importance}) ; si \texttt{blocks\_auto\_reply} $\rightarrow$ statut \texttt{needs\_review} sans appel LLM ;
-  \item \textbf{Mémoire} : chargement du contexte de fil (\texttt{conversation\_memory}) pour enrichir le prompt ;
-  \item \textbf{LLM} : génération JSON structurée (\texttt{LLMReply} : \texttt{reply\_text}, \texttt{confidence}, \texttt{send}, \texttt{safety\_flags}) ;
-  \item \textbf{Policy} : \texttt{decide\_send}, règles métier (\texttt{GMAIL\_RULES\_JSON}), allowlist expéditeurs ;
-  \item \textbf{Sécurité} : Content Safety (\texttt{analyze\_output\_text}), anti-phishing, \texttt{compute\_risk} ;
-  \item \textbf{Sortie} : \texttt{prepare\_outbound\_reply} (HTML INSOMEA) puis brouillon ou envoi via Gmail/Graph ;
-  \item \textbf{Audit} : journalisation de chaque décision dans \texttt{audit\_log}.
+  \item \textbf{Extraction} : corps, métadonnées, pièces jointes (PDF, DOCX, OCR) ;
+  \item \textbf{Importance} : score 0--10 ; si \texttt{blocks\_auto\_reply}, passage en \texttt{needs\_review} sans LLM ;
+  \item \textbf{Mémoire} : contexte de fil via \texttt{conversation\_memory} ;
+  \item \textbf{LLM} : JSON (\texttt{reply\_text}, \texttt{confidence}, \texttt{send}, \texttt{safety\_flags}) ;
+  \item \textbf{Policy} : \texttt{decide\_send}, règles JSON, allowlist ;
+  \item \textbf{Sécurité} : Content Safety, anti-phishing, \texttt{compute\_risk} ;
+  \item \textbf{Sortie} : HTML INSOMEA puis brouillon ou envoi ;
+  \item \textbf{Audit} : écriture dans \texttt{audit\_log}.
 \end{enumerate}
 
-\section{Conclusion}
-La conception assure séparation des responsabilités, traçabilité et intervention humaine ; la partie réalisation détaille l'implémentation.
-% ==================== CHAPITRE 4 ====================
-\chapter{Réalisation du projet}
-
-\section{Introduction}
-Ce chapitre présente l'environnement, la stack technique, les modules clés et les interfaces.
-
 \section{Environnement de travail}
-
 \subsection{Environnement matériel}
-Poste de développement sous Windows~11, 16~Go de RAM recommandés, connexion Internet pour les API cloud (Google, Microsoft, Azure).
+Développement sous Windows~11, 16~Go de RAM recommandés, accès Internet pour les API cloud.
 
 \subsection{Environnement logiciel}
-La stack technique s'appuie sur des technologies documentées et maintenues~\cite{fastapi,react,mongo,docker,graph,openai} :
+La stack s'appuie sur des briques documentées~\cite{fastapi,react,mongo,docker,graph,openai} :
 \begin{table}[htbp]
   \centering
   \caption{Stack technique du projet}
   \small
-  \begin{tabular}{@{}llp{7cm}@{}}
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{@{}
+    >{\raggedright\arraybackslash}p{2.2cm}
+    >{\raggedright\arraybackslash}p{6.0cm}
+    >{\raggedright\arraybackslash}p{5.0cm}
+    @{}}
     \toprule
     \textbf{Couche} & \textbf{Technologies} & \textbf{Rôle} \\
     \midrule
@@ -698,159 +726,46 @@ La stack technique s'appuie sur des technologies documentées et maintenues~\cit
   \label{tab:stack}
 \end{table}
 
-\section{Implémentation du backend}
+\Needspace{10cm}
+\subsection{Sprint Backlog général}
+Le tableau suivant résume le planning des huit itérations Scrum, avec la période et l'objectif principal de chacune.
 
-\subsection{Structure du dépôt}
-Le backend (\texttt{PFE/}) est organisé en modules :
-\begin{itemize}[leftmargin=*,nosep]
-  \item \texttt{main.py} : point d'entrée uvicorn ;
-  \item \texttt{src/pfe\_agent/gateway.py} : application FastAPI, lancement des tâches asyncio ;
-  \item \texttt{worker.py} : boucle \texttt{worker\_loop} et pipeline \texttt{process\_job} ;
-  \item \texttt{important\_email.py} : évaluation d'importance (score, VIP, motifs sujet/corps) ;
-  \item \texttt{human\_review.py} : envoi, rejet et édition après validation employé ;
-  \item \texttt{employee\_access.py} : filtrage des jobs par employé et boîte supervisée ;
-  \item \texttt{email\_branding.py} : template HTML avec logo et signature INSOMEA ;
-  \item \texttt{tools/} : connecteurs Gmail, Outlook, Content Safety, phishing, rules ;
-  \item \texttt{routers/} : \texttt{auth\_routes}, \texttt{admin\_routes}, \texttt{employee\_routes}.
-\end{itemize}
-
-\subsection{Endpoints API principaux}
-\begin{table}[htbp]
+\begin{table}[H]
   \centering
-  \caption{Extrait des routes FastAPI}
+  \caption{Sprint Backlog général — INSOMEA Assistant}
   \small
-  \begin{tabular}{@{}llp{6.5cm}@{}}
+  \begin{tabular}{@{}clp{7.5cm}@{}}
     \toprule
-    \textbf{Route} & \textbf{Auth} & \textbf{Description} \\
+    Période & Sprint & Objectif principal \\
     \midrule
-    \texttt{GET /health} & Public & Santé de l'application \\
-    \texttt{POST /auth/login} & Public & Connexion JWT (admin ou employé) \\
-    \texttt{GET /admin/agent/status} & Admin & Statut pollers, worker, outils \\
-    \texttt{GET /admin/audit} & Admin & Journal d'audit filtrable \\
-    \texttt{POST /admin/jobs/replay} & Admin & Rejouer un job \\
-    \texttt{GET /employee/messages} & Employé & Liste des messages supervisés \\
-    \texttt{POST /employee/messages/\{id\}/approve} & Employé & Approuver et envoyer \\
-    \texttt{POST /employee/messages/\{id\}/reject} & Employé & Rejeter la réponse \\
-    \texttt{POST /employee/meetings/create} & Employé & Créer réunion Meet/Teams \\
+    Fév. 2026 & S1 & Architecture, installation, socle FastAPI / MongoDB \\
+    Fév.--mars & S2 & Gmail \& polling, file de jobs \\
+    Mars 2026 & S3 & Worker, orchestration \texttt{process\_job} \\
+    Mars--avr. & S4 & Azure OpenAI, réponses JSON structurées \\
+    Avr. 2026 & S5 & Sécurité, Content Safety, anti-phishing \\
+    Mai 2026 & S6 & Dashboard React admin / employé \\
+    Juin 2026 & S7 & Monitoring, audit, traces, métriques \\
+    Juil. 2026 & S8 & Meetings (Meet/Teams), Docker, tests, rapport \\
     \bottomrule
   \end{tabular}
-  \label{tab:api-routes}
-\end{table}
-
-\subsection{Extrait — détection d'email important}
-\begin{lstlisting}[style=code,caption={Évaluation d'importance (extrait)}]
-imp = assess_email_importance(
-    settings,
-    from_email=gmail_view.from_email,
-    subject=gmail_view.subject,
-    body=latest_body,
-    has_attachments=gmail_view.has_attachments,
-)
-if imp.blocks_auto_reply:
-    # Pas de LLM : intervention humaine obligatoire
-    status = "needs_review"
-\end{lstlisting}
-
-\subsection{Intervention humaine}
-Le module \texttt{human\_review.py} expose trois actions pour les jobs en statut \texttt{needs\_review} ou \texttt{done\_draft\_only} :
-\begin{itemize}[leftmargin=*,nosep]
-  \item \textbf{Approuver} : envoi de la réponse proposée avec branding HTML ;
-  \item \textbf{Modifier et envoyer} : l'employé édite le texte avant envoi ;
-  \item \textbf{Rejeter} : statut \texttt{human\_rejected}, note optionnelle, audit \texttt{human\_review\_rejected}.
-\end{itemize}
-Chaque action est journalisée (\texttt{human\_review\_sent}) avec l'identifiant de l'employé.
-
-\subsection{Authentification et séparation des rôles}
-L'authentification repose sur JWT (\texttt{/auth/login}, \texttt{/auth/register}) et SSO Microsoft (MSAL). Les rôles \texttt{admin} et \texttt{employee} sont strictement séparés : l'administrateur accède à \texttt{/admin/*} (clé API ou JWT admin) ; l'employé accède uniquement à \texttt{/employee/*} avec filtrage par \texttt{supervised\_mailbox} et \texttt{assigned\_user\_id}.
-
-\subsection{Garde-fous de sécurité}
-Les contrôles s'inspirent des bonnes pratiques de sécurité applicative~\cite{owasp,contentsafety} :
-\begin{itemize}[leftmargin=*,nosep]
-  \item \textbf{Content Safety} Azure : analyse du texte généré avant envoi ;
-  \item \textbf{Anti-phishing} : détection de liens suspects et patterns d'ingénierie sociale ;
-  \item \textbf{Règles JSON} : conditions sur expéditeur, sujet, corps (\texttt{GMAIL\_RULES\_JSON}) ;
-  \item \textbf{Allowlist} : \texttt{OUTLOOK\_ALLOWED\_FROM\_EMAILS}, filtrage des expéditeurs non autorisés ;
-  \item \textbf{Mode safe Gmail} : blocage de l'envoi automatique (brouillon uniquement) ;
-  \item \textbf{Circuit breaker} : suspension temporaire des appels Azure après échecs répétés ;
-  \item \textbf{Mots-clés sensibles} : blocage IBAN, mot de passe, OTP dans les réponses.
-\end{itemize}
-
-\subsection{Configuration type}
-\begin{lstlisting}[style=code,caption={Variables d'environnement (extrait)}]
-TOOL_OUTLOOK_ENABLED=true
-OUTLOOK_POLL_ENABLED=true
-MEETING_BACKEND=microsoft
-AGENT_MAILBOX_EMAIL=agent@insomea.tn
-IMPORTANT_EMAIL_THRESHOLD=6
-EMAIL_SIGNATURE_NAME=Kassem Ben Henda
-EMAIL_BRANDING_ENABLED=true
-JWT_SECRET=...
-\end{lstlisting}
-
-\section{Implémentation du frontend}
-
-\subsection{Architecture React}
-L'application \texttt{pfe\_agent} est une SPA React avec routage protégé (\texttt{ProtectedRoute}). Deux layouts distincts :
-\begin{itemize}[leftmargin=*,nosep]
-  \item \textbf{AdminLayout} : Dashboard, Gmail, Traces, Security, Costs, Performance ;
-  \item \textbf{EmployeeLayout} : Accueil, Mes messages (intervention), Profil (boîte supervisée), Réunions, Aide.
-\end{itemize}
-L'authentification utilise un token Bearer stocké côté client (\texttt{AuthContext}).
-
-\subsection{Interfaces utilisateur}
-Les captures ci-dessous proviennent de la démonstration réelle de l'application (extraites du dossier \texttt{demo\_frames\_0714}). La Figure~\ref{fig:dashboard} montre le dashboard administrateur AIOps : statut de l'agent (\texttt{ONLINE}), métriques (file MongoDB, tokens, latence LLM), mode safe et graphique de consommation sur 30~jours. La Figure~\ref{fig:messages-emp} présente l'espace employé lors d'une intervention humaine : message reçu, réponse proposée par l'IA, motif de rejet et actions \emph{Approuver}, \emph{Modifier}, \emph{Régénérer}, \emph{Planifier une réunion}, \emph{Rejeter}. La Figure~\ref{fig:outlook} illustre une réponse Outlook générée avec signature et logo INSOMEA, prête à l'envoi après validation.
-
-\includefiagram{ui-dashboard-admin.jpg}{0.98\textwidth}{Capture d'écran — dashboard administrateur AIOps (statut agent, safe mode, tokens)}{fig:dashboard}
-
-\includefiagram{ui-employee-messages.jpg}{0.98\textwidth}{Capture d'écran — espace employé, intervention sur un message à relire}{fig:messages-emp}
-
-\includefiagram{ui-outlook-reponse.jpg}{0.98\textwidth}{Capture d'écran — réponse Outlook avec signature et logo INSOMEA}{fig:outlook}
-
-\section{Déploiement et tests}
-
-\subsection{Déploiement Docker}
-Le fichier \texttt{docker-compose.yml} orchestre deux services : \texttt{mongodb} (volume persistant) et \texttt{api} (image construite via \texttt{Dockerfile}), conformément à la documentation Docker~\cite{docker}. La documentation de déploiement est disponible dans \texttt{docs/DEPLOYMENT.md}. Les secrets (OAuth~\cite{oauth}, clés Azure, JWT) sont injectés via un fichier \texttt{.env} non versionné.
-
-\subsection{Tests automatisés}
-La suite \texttt{pytest} couvre les modules critiques :
-\begin{itemize}[leftmargin=*,nosep]
-  \item règles Gmail (\texttt{test\_phishing\_rules\_scoring.py}) ;
-  \item scoring de risque et détection phishing ;
-  \item évaluation d'importance (\texttt{test\_important\_email.py}) ;
-  \item périmètre employé (\texttt{test\_employee\_scope.py}) ;
-  \item intervention humaine (\texttt{test\_human\_review.py}) ;
-  \item branding email (\texttt{test\_email\_branding.py}).
-\end{itemize}
-La validation manuelle complète les tests : envoi de mails de test, vérification des traces MongoDB et du dashboard AIOps.
-
-\begin{table}[htbp]
-  \centering
-  \caption{Variables d'environnement clés (extrait)}
-  \small
-  \begin{tabular}{@{}ll@{}}
-    \toprule
-    Variable & Rôle \\
-    \midrule
-    \texttt{AGENT\_MAILBOX\_EMAIL} & Boîte surveillée par l'agent \\
-    \texttt{IMPORTANT\_EMAIL\_THRESHOLD} & Seuil de blocage auto-réponse (défaut 6) \\
-    \texttt{IMPORTANT\_EMAIL\_VIP\_SENDERS} & Expéditeurs toujours sensibles \\
-    \texttt{JWT\_SECRET} & Authentification frontend \\
-    \texttt{MEETING\_BACKEND} & \texttt{google} ou \texttt{microsoft} \\
-    \bottomrule
-  \end{tabular}
+  \label{tab:sprint-backlog-general}
 \end{table}
 
 \section{Conclusion}
-La réalisation démontre un agent multi-canal avec garde-fous, espaces séparés admin/employé, intervention humaine et déploiement reproductible.
+Au terme de ce chapitre, l'architecture de \NomProduit{} est stabilisée : vue globale, déploiement physique, découpage logique en couches, modèle MongoDB, diagrammes de classes et de séquence, pipeline de décision et environnement de travail. Ces choix techniques ne sont pas décoratifs : ils fixent les contraintes (file de jobs, audit, rôles admin/employé) que la réalisation devra respecter.
+
+Le Sprint Backlog général donne ensuite le calendrier des huit itérations. Dans la suite du rapport, ces itérations sont regroupées en quatre chapitres de réalisation afin d'éviter une lecture trop fragmentée, tout en gardant la trace de ce qui a été livré à chaque période.
+
+\input{chapitres_sprints.tex}
 
 \chapter*{Conclusion générale}
 \addcontentsline{toc}{chapter}{Conclusion générale}
 
-Ce PFE a permis de concevoir et réaliser \textbf{PFE Agent}, plateforme d'agent autonome pour la messagerie professionnelle et les rendez-vous, intégrant LLM Azure, Gmail, Microsoft Graph, MongoDB et React.
+Au terme du stage, \textbf{\NomProduit{}} est une plateforme opérationnelle pour assister la messagerie professionnelle et la prise de rendez-vous. Azure OpenAI, Gmail, Microsoft Graph, MongoDB et React sont assemblés dans un même pipeline, avec des garde-fous explicites et une reprise humaine sur les cas sensibles. Le travail a suivi un cadre Scrum adapté, en huit itérations regroupées ici en quatre volets de réalisation.
 
-\textbf{Apports principaux} : architecture modulaire observable ; pipeline de décision explicite ; double intégration Google/Microsoft ; séparation admin/employé ; seuil d'importance des emails ; workflow d'approbation humaine ; déploiement Docker et tests automatisés.
+Parmi les apports concrets : une architecture découpée et observable ; un enchaînement de décision lisible (extraction, importance, LLM, policy, sécurité, sortie) ; la double intégration Google/Microsoft ; la séparation admin/employé ; le seuil d'importance ; le workflow d'approbation ; un packaging Docker et une base de tests automatisés.
 
-\textbf{Perspectives} : webhooks à la place du polling ; RAG sur base documentaire interne ; refresh token JWT ; multi-boîtes OAuth par employé ; déploiement Kubernetes ; conformité RGPD formalisée ; notifications temps réel (WebSocket).
+Des pistes restent ouvertes pour la suite : remplacer le polling par des webhooks, enrichir le contexte via du RAG sur la documentation interne, gérer le refresh JWT, ouvrir le multi-boîtes OAuth, viser un déploiement Kubernetes, formaliser davantage la conformité RGPD, et pousser des notifications temps réel (WebSocket). Ces perspectives prolongent naturellement le socle déjà livré chez \OrganismeAccueil{}.
 
 \chapter*{Bibliographie}
 \addcontentsline{toc}{chapter}{Bibliographie}
@@ -935,9 +850,19 @@ Disponible : \url{https://datatracker.ietf.org/doc/html/rfc7519}
 \bibitem{owasp}
 OWASP Foundation,
 \emph{OWASP Top Ten}.
-Disponible : \url{https://owasp.org/www-project-top-ten/}
+Disponible : \href{https://owasp.org/Top10/2025/}{\texttt{https://owasp.org/Top10/2025/}}
 (consulté le 5~septembre~2026).
 
 \end{thebibliography}
+
+% Verso de la page de garde — dernière page du rapport
+\clearpage
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+  \node[anchor=north west, inner sep=0pt] at (current page.north west) {%
+    \includegraphics[width=\paperwidth,height=\paperheight]{esprit-back-graphic.png}%
+  };
+\end{tikzpicture}
+\vspace*{\fill}
 
 \end{document}
